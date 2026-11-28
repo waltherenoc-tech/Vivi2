@@ -1,38 +1,35 @@
-# Vivi2 — Watch. Create. Discover.
+# Vivi2 — Videos that feel alive
 
-Phase 1 of the Vivi2 video platform: the complete viewer-facing frontend, built to plug into Supabase and Mux/Cloudflare Stream.
+A video platform for creators: upload videos and Shorts, grow subscribers, and earn with Vivi2 Premium ($5.99/month or $59.99/year). Next.js + Supabase + Mux + Stripe, deployed on Vercel. Installable as an app on iPhone and Android.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build && npm start
 ```
 
-Node 20+ required. Keys go in `.env.local` locally and in Vercel → Settings → Environment Variables (see `.env.example`).
+Keys go in `.env.local` locally and in Vercel → Settings → Environment Variables (see `.env.example`).
 
-| Variable | Where it's used | Turns on |
+| Variable | Where | Turns on |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser | accounts, likes, comments, subscriptions, playlists, history, notifications, Studio |
-| `SUPABASE_SECRET_KEY` | server only | creating videos and marking them ready |
-| `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET` | server only | real uploads and streaming |
-| `MUX_WEBHOOK_SECRET` | server only | videos go live even if the uploader closes the tab |
-| `NEXT_PUBLIC_SHOW_DEMO_CONTENT` | browser | `false` hides the sample catalog |
+| `SUPABASE_SECRET_KEY` | server | creating videos, Premium status |
+| `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET` | server | uploads, streaming, offline downloads |
+| `MUX_WEBHOOK_SECRET` | server (optional) | videos go live even if the uploader closes the tab |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | server | Vivi2 Premium payments |
 
-Without keys the app runs in a clearly labeled demo mode.
+## Going live
 
-## Going live (Phase 2)
-
-1. **Database**: run `supabase/migrations/0001_schema.sql` once in Supabase → SQL Editor.
+1. **Database**: paste `supabase/setup.sql` in Supabase → SQL Editor → Run (once).
 2. **Deploy** to Vercel with the variables above.
-3. **Supabase → Authentication → URL Configuration**: set *Site URL* to your Vercel URL and add `https://<your-domain>/**` to *Redirect URLs* (confirmation and password-reset emails link there).
-4. **Mux → Settings → Webhooks**: add `https://<your-domain>/api/webhooks/mux`, copy the signing secret into `MUX_WEBHOOK_SECRET`, redeploy.
-5. Sign up, upload a short video, watch it in Vivi2 Studio go from *Processing* to *Live*.
+3. **Supabase → Authentication → URL Configuration**: Site URL = your Vercel URL; add `https://<your-domain>/**` to Redirect URLs.
+4. **Stripe → Webhooks**: endpoint `https://<your-domain>/api/webhooks/stripe` with `checkout.session.completed` and `customer.subscription.created/updated/deleted`; put the signing secret in `STRIPE_WEBHOOK_SECRET`. Turn on the Customer portal in Stripe → Settings → Billing.
+5. Sign up, upload a short video, and watch it go from *Processing* to *Live* in Vivi2 Studio.
 
 ## What works now
 
-- **Home**: featured video with muted autoplay preview, recommendations (popular-first until you have watch signals), Shorts rail, ranked Trending, creator rail with Subscribe, recently uploaded, category chips with infinite scroll.
+- **Home**: featured video with muted autoplay preview, recommendations, Shorts rail, Trending, creator rail with Subscribe, recently uploaded, category chips.
 - **Watch** (`/watch/[id]`): custom player for HLS (hls.js) and MP4. Play/pause, seek with buffer + hover time, volume, speed, quality (HLS levels), picture-in-picture, fullscreen, keyboard shortcuts (Space/K, J/L, arrows, M, F, I). Like/dislike, subscribe, share, Watch Later, save to playlist, expandable description, threaded comments, Up next.
 - **Shorts**: vertical 9:16 snap feed, autoplay when visible, captions toggle, like, comments sheet, share, follow, arrow-key navigation.
 - **Channels** (`/channel/[handle]`): banner, avatar, verified badge, subscriber count, Videos (sort), Shorts, Playlists, About.
