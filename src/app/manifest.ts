@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -5,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Vivi2 — Videos that feel alive",
     short_name: "Vivi2",
-    description: "Watch, create and discover videos.",
+    description: tr("Watch, create and discover videos."),
     start_url: "/",
     scope: "/",
     display: "standalone",

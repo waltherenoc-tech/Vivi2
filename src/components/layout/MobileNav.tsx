@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Library, Plus, Users, Zap } from "lucide-react";
@@ -20,7 +22,7 @@ export function MobileNav() {
   const onShorts = pathname.startsWith("/shorts");
   return (
     <nav
-      aria-label="Primary"
+      aria-label={tr("Primary")}
       className={cn(
         "fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+8px)] z-40 flex h-[var(--mobile-nav-h)] items-center rounded-[26px] px-1.5 md:hidden",
         onShorts
@@ -41,7 +43,7 @@ export function MobileNav() {
                 <Icon className={cn("h-[21px] w-[21px]", active ? "text-volt" : "text-paper")} strokeWidth={active ? 2.4 : 1.9} />
               </span>
             )}
-            <span className={cn(active ? "font-semibold text-paper" : "text-fog", primary && "sr-only")}>{label}</span>
+            <span className={cn(active ? "font-semibold text-paper" : "text-fog", primary && "sr-only")}>{tr(label)}</span>
           </Link>
         );
       })}

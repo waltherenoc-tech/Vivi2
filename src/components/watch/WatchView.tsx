@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, ListPlus, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
@@ -56,7 +58,7 @@ export function WatchView({ video }: { video: Video }) {
         <Player source={source} poster={posterFor(video.playback, video.thumbnailUrl)} title={video.title} onProgress={onProgress} />
         <div className="px-4 sm:px-0">
           {source.isSample && (
-            <p className="mt-2 text-xs text-mist">Demo playback: a public sample clip stands in for this video until streaming is connected.</p>
+            <p className="mt-2 text-xs text-mist">{tr("Demo playback: a public sample clip stands in for this video until streaming is connected.")}</p>
           )}
           <h1 className="mt-3 font-display text-[20px] font-bold leading-snug tracking-[-0.015em] sm:text-[22px]">{video.title}</h1>
 
@@ -69,7 +71,7 @@ export function WatchView({ video }: { video: Video }) {
                     <span className="truncate">{creator.name}</span>
                     {creator.verified && <VerifiedBadge />}
                   </span>
-                  <span className="block text-xs text-fog">{formatCount(creator.subscribers)} subscribers</span>
+                  <span className="block text-xs text-fog">{formatCount(creator.subscribers)} {tr("subscribers")}</span>
                 </span>
               </Link>
               <div className="ml-auto lg:ml-4"><SubscribeButton creatorId={creator.id} creatorName={creator.name} /></div>
@@ -77,23 +79,23 @@ export function WatchView({ video }: { video: Video }) {
 
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
               <div className="flex shrink-0 overflow-hidden rounded-full bg-graphite">
-                <button onClick={() => lib.toggleLike(video.id)} aria-pressed={liked} aria-label="Like" className="flex h-9 items-center gap-2 pl-3.5 pr-3 text-sm font-semibold hover:bg-steel">
+                <button onClick={() => lib.toggleLike(video.id)} aria-pressed={liked} aria-label={tr("Like")} className="flex h-9 items-center gap-2 pl-3.5 pr-3 text-sm font-semibold hover:bg-steel">
                   <ThumbsUp className={cn("h-[18px] w-[18px]", liked && "fill-volt text-volt")} />
                   {formatCount(video.likes + (liked ? 1 : 0))}
                 </button>
                 <span className="my-2 w-px bg-steel" />
-                <button onClick={() => lib.toggleDislike(video.id)} aria-pressed={disliked} aria-label="Dislike" className="flex h-9 items-center px-3 hover:bg-steel">
+                <button onClick={() => lib.toggleDislike(video.id)} aria-pressed={disliked} aria-label={tr("Dislike")} className="flex h-9 items-center px-3 hover:bg-steel">
                   <ThumbsDown className={cn("h-[18px] w-[18px]", disliked && "fill-paper")} />
                 </button>
               </div>
-              <button className={pill} onClick={async () => { const r = await shareLink(`/watch/${video.id}`, video.title); if (r === "copied") toast("Link copied"); else if (r === "failed") toast("Couldn't copy the link", { tone: "error" }); }}>
-                <Share2 className="h-[18px] w-[18px]" /> Share
+              <button className={pill} onClick={async () => { const r = await shareLink(`/watch/${video.id}`, video.title); if (r === "copied") toast(tr("Link copied")); else if (r === "failed") toast(tr("Couldn't copy the link"), { tone: "error" }); }}>
+                <Share2 className="h-[18px] w-[18px]" /> {tr("Share")}
               </button>
-              <button className={pill} aria-pressed={inLater} onClick={() => { lib.toggleWatchLater(video.id); toast(inLater ? "Removed from Watch Later" : "Saved to Watch Later"); }}>
-                <Clock className={cn("h-[18px] w-[18px]", inLater && "text-volt")} /> {inLater ? "Saved" : "Watch later"}
+              <button className={pill} aria-pressed={inLater} onClick={() => { lib.toggleWatchLater(video.id); toast(inLater ? tr("Removed from Watch Later") : tr("Saved to Watch Later")); }}>
+                <Clock className={cn("h-[18px] w-[18px]", inLater && "text-volt")} /> {inLater ? tr("Saved") : tr("Watch later")}
               </button>
               <button className={pill} onClick={() => setSaveOpen(true)}>
-                <ListPlus className="h-[18px] w-[18px]" /> Save
+                <ListPlus className="h-[18px] w-[18px]" /> {tr("Save")}
               </button>
               {isReal(video.id) && video.playback.provider === "mux" && <DownloadButton video={video} creatorName={creator.name} />}
             </div>
@@ -110,18 +112,18 @@ export function WatchView({ video }: { video: Video }) {
               {expanded && rest.map((p, i) => <p key={i} className="mt-3">{p}</p>)}
               {expanded && (
                 <p className="mt-3 text-fog">
-                  Category: <Link href={`/?c=${video.category}`} className="text-paper underline-offset-2 hover:underline">{video.category}</Link>
+                  {tr("Category:")}{" "}<Link href={`/?c=${video.category}`} className="text-paper underline-offset-2 hover:underline">{video.category}</Link>
                 </p>
               )}
             </div>
             <button onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} className="mt-1.5 font-semibold text-paper hover:text-volt">
-              {expanded ? "Show less" : "Show more"}
+              {expanded ? tr("Show less") : tr("Show more")}
             </button>
           </div>
 
           {/* On mobile, recommendations come before comments. */}
           <div className="mt-6 space-y-4 xl:hidden">
-            <h2 className="font-display text-lg font-bold">Up next</h2>
+            <h2 className="font-display text-lg font-bold">{tr("Up next")}</h2>
             {up.slice(0, 8).map((v) => <VideoRow key={v.id} video={v} />)}
           </div>
 
@@ -129,8 +131,8 @@ export function WatchView({ video }: { video: Video }) {
         </div>
       </div>
 
-      <aside aria-label="Up next" className="hidden w-[402px] shrink-0 space-y-3 xl:block">
-        <h2 className="font-display text-lg font-bold">Up next</h2>
+      <aside aria-label={tr("Up next")} className="hidden w-[402px] shrink-0 space-y-3 xl:block">
+        <h2 className="font-display text-lg font-bold">{tr("Up next")}</h2>
         {up.map((v) => <CompactRow key={v.id} video={v} />)}
       </aside>
 

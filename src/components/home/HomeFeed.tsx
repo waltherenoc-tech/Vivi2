@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -41,7 +43,7 @@ export function HomeFeed() {
       <CategoryChips value={category} onChange={setCategory} />
       {catalog.allVideos().length === 0 ? (
         <div className="pb-8 pt-2">
-          <EmptyState icon={Upload} title="Be the first to upload" body="Nothing has been posted yet. Upload a video or a Short and it shows up here for everyone." action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">Upload a video</Link>} />
+          <EmptyState icon={Upload} title={tr("Be the first to upload")} body={tr("Nothing has been posted yet. Upload a video or a Short and it shows up here for everyone.")} action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Upload a video")}</Link>} />
         </div>
       ) : category === "All" ? <AllFeed key={cv} signals={signals} hidden={hidden} hydrated={hydrated} /> : <CategoryFeed key={`${category}-${cv}`} category={category} hidden={hidden} />}
     </div>
@@ -65,8 +67,8 @@ function AllFeed({ signals, hidden, hydrated }: { signals: ReturnType<typeof use
 
       <section>
         <SectionHeader
-          title={personalized ? "Recommended for you" : "Popular right now"}
-          note={personalized ? "Picked from what you watch, like and subscribe to on this device" : "Watch a few videos and this turns into recommendations for you"}
+          title={personalized ? tr("Recommended for you") : tr("Popular right now")}
+          note={personalized ? tr("Picked from what you watch, like and subscribe to on this device") : tr("Watch a few videos and this turns into recommendations for you")}
         />
         <VideoGrid>
           {hydrated ? recommended.map((v, i) => <VideoCard key={v.id} video={v} priority={i < 4} />) : Array.from({ length: 8 }, (_, i) => <VideoCardSkeleton key={i} />)}
@@ -74,22 +76,22 @@ function AllFeed({ signals, hidden, hydrated }: { signals: ReturnType<typeof use
       </section>
 
       {catalog.listShorts().length > 0 && <section>
-        <SectionHeader title="Vivi2 Shorts" note="Quick hits, vertical and full screen" action={<Link href="/shorts" className="rounded-full px-3 py-1.5 text-sm font-semibold text-volt hover:bg-graphite">Open Shorts</Link>} />
-        <Rail label="Shorts">{catalog.listShorts().map((s) => <ShortCard key={s.id} short={s} />)}</Rail>
+        <SectionHeader title={tr("Vivi2 Shorts")} note={tr("Quick hits, vertical and full screen")} action={<Link href="/shorts" className="rounded-full px-3 py-1.5 text-sm font-semibold text-volt hover:bg-graphite">{tr("Open Shorts")}</Link>} />
+        <Rail label={tr("Shorts")}>{catalog.listShorts().map((s) => <ShortCard key={s.id} short={s} />)}</Rail>
       </section>}
 
       <section>
-        <SectionHeader title="Trending" note="Ranked by views per hour since upload" />
+        <SectionHeader title={tr("Trending")} note={tr("Ranked by views per hour since upload")} />
         <TrendingList videos={trending} />
       </section>
 
       <section>
-        <SectionHeader title="Creators to know" note="Channels people are subscribing to this week" />
-        <Rail label="Popular creators">{creators.map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
+        <SectionHeader title={tr("Creators to know")} note={tr("Channels people are subscribing to this week")} />
+        <Rail label={tr("Popular creators")}>{creators.map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
       </section>
 
       <section>
-        <SectionHeader title="Recently uploaded" />
+        <SectionHeader title={tr("Recently uploaded")} />
         <VideoGrid>{recent.map((v) => <VideoCard key={v.id} video={v} />)}</VideoGrid>
       </section>
     </div>
@@ -119,7 +121,7 @@ function CategoryFeed({ category, hidden }: { category: Category; hidden: string
   const creators = catalog.listCreators().filter((c) => c.primaryCategory === category);
 
   if (!visible.length)
-    return <EmptyState icon={Flame} title={`No ${category.toLowerCase()} videos yet`} body="Be the first creator to post in this category, or pick another one above." action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">Upload a video</Link>} />;
+    return <EmptyState icon={Flame} title={tr("No {c} videos yet", { c: tr(category).toLowerCase() })} body={tr("Be the first creator to post in this category, or pick another one above.")} action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Upload a video")}</Link>} />;
 
   return (
     <div className="space-y-10 pb-8 pt-2">
@@ -130,7 +132,7 @@ function CategoryFeed({ category, hidden }: { category: Category; hidden: string
         </section>
       )}
       <section>
-        <SectionHeader title={`Latest in ${category}`} note={`${visible.length} videos`} />
+        <SectionHeader title={tr("Latest in {c}", { c: tr(category) })} note={`${visible.length} videos`} />
         <VideoGrid>{visible.map((v, i) => <VideoCard key={v.id} video={v} priority={i < 4} />)}</VideoGrid>
         {cursor !== null && (
           <div ref={sentinel} className="mt-8"><VideoGrid>{Array.from({ length: 4 }, (_, i) => <VideoCardSkeleton key={i} />)}</VideoGrid></div>

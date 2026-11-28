@@ -1,3 +1,5 @@
+import { currentLang, tr } from "./i18n";
+
 export function formatCount(n: number): string {
   if (n < 1000) return String(n);
   const units = [
@@ -15,7 +17,7 @@ export function formatCount(n: number): string {
 }
 
 export function formatViews(n: number): string {
-  return `${formatCount(n)} ${n === 1 ? "view" : "views"}`;
+  return n === 1 ? tr("1 view") : tr("{n} views", { n: formatCount(n) });
 }
 
 export function formatDuration(totalSec: number): string {
@@ -32,7 +34,7 @@ export function timeAgo(iso: string, now: number = Date.now()): string {
   const min = 60_000;
   const hour = 60 * min;
   const day = 24 * hour;
-  const steps: [number, string][] = [
+  const steps: [number, Intl.RelativeTimeFormatUnit][] = [
     [365 * day, "year"],
     [30 * day, "month"],
     [7 * day, "week"],
@@ -40,17 +42,15 @@ export function timeAgo(iso: string, now: number = Date.now()): string {
     [hour, "hour"],
     [min, "minute"],
   ];
-  for (const [ms, label] of steps) {
-    if (diff >= ms) {
-      const v = Math.floor(diff / ms);
-      return `${v} ${label}${v > 1 ? "s" : ""} ago`;
-    }
+  const rtf = new Intl.RelativeTimeFormat(currentLang(), { numeric: "always" });
+  for (const [ms, unit] of steps) {
+    if (diff >= ms) return rtf.format(-Math.floor(diff / ms), unit);
   }
-  return "just now";
+  return tr("just now");
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
+  return new Date(iso).toLocaleDateString(currentLang() === "es" ? "es-US" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",

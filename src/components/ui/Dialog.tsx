@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "./Button";
@@ -25,8 +27,8 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
     <div className="fixed inset-0 z-[90] grid animate-fade-in place-items-end bg-black/70 backdrop-blur-sm sm:place-items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className="w-full animate-pop rounded-t-2xl border border-steel bg-charcoal p-5 shadow-2xl sm:max-w-md sm:rounded-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2>
-          <button data-close aria-label="Close" onClick={onClose} className="rounded-full p-1.5 text-fog hover:bg-graphite hover:text-paper">
+          <h2 className="font-display text-lg font-bold tracking-tight">{tr(title)}</h2>
+          <button data-close aria-label={tr("Close")} onClick={onClose} className="rounded-full p-1.5 text-fog hover:bg-graphite hover:text-paper">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -45,12 +47,12 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, body, confirmLa
       title={title}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="danger" onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</Button>
+          <Button variant="ghost" onClick={onClose}>{tr("Cancel")}</Button>
+          <Button variant="danger" onClick={() => { onConfirm(); onClose(); }}>{tr(confirmLabel)}</Button>
         </>
       }
     >
-      <p className="text-sm leading-relaxed text-fog">{body}</p>
+      <p className="text-sm leading-relaxed text-fog">{tr(body)}</p>
     </Dialog>
   );
 }

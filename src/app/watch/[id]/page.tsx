@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import type { Metadata } from "next";
 import { WatchView } from "@/components/watch/WatchView";
 import { RemoteWatch } from "@/components/remote/RemoteWatch";
@@ -6,7 +7,7 @@ import { catalog } from "@/lib/services/catalog";
 export async function generateMetadata({ params }: PageProps<"/watch/[id]">): Promise<Metadata> {
   const { id } = await params;
   const v = catalog.getVideo(id);
-  if (!v) return { title: "Watch" };
+  if (!v) return { title: tr("Watch") };
   return {
     title: v.title,
     description: v.description.split("\n")[0],

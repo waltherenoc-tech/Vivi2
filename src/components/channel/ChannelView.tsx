@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -51,9 +53,9 @@ export function ChannelView({ creator }: { creator: Creator }) {
             <p className="mt-1 text-sm text-fog">
               <span className="font-medium text-paper">@{creator.handle}</span>
               <span className="mx-2 text-mist">/</span>
-              {formatCount(creator.subscribers)} subscribers
+              {formatCount(creator.subscribers)} {tr("subscribers")}
               <span className="mx-2 text-mist">/</span>
-              {vids.length} videos
+              {vids.length} {tr("videos")}
             </p>
           </div>
         </div>
@@ -61,17 +63,17 @@ export function ChannelView({ creator }: { creator: Creator }) {
           <p className="line-clamp-2 text-sm leading-relaxed text-fog">{creator.description}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <SubscribeButton creatorId={creator.id} creatorName={creator.name} />
-            <button onClick={async () => { const r = await shareLink(`/channel/${creator.handle}`, creator.name); if (r === "copied") toast("Channel link copied"); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-steel px-4 text-sm font-semibold hover:bg-graphite">
-              <Share2 className="h-4 w-4" /> Share
+            <button onClick={async () => { const r = await shareLink(`/channel/${creator.handle}`, creator.name); if (r === "copied") toast(tr("Channel link copied")); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-steel px-4 text-sm font-semibold hover:bg-graphite">
+              <Share2 className="h-4 w-4" /> {tr("Share")}
             </button>
           </div>
         </div>
       </div>
 
-      <div role="tablist" aria-label="Channel sections" className="no-scrollbar sticky top-[var(--header-h)] z-10 -mx-4 mt-6 flex gap-6 overflow-x-auto border-b border-steel bg-ink/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
+      <div role="tablist" aria-label={tr("Channel sections")} className="no-scrollbar sticky top-[var(--header-h)] z-10 -mx-4 mt-6 flex gap-6 overflow-x-auto border-b border-steel bg-ink/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("relative h-12 shrink-0 text-[15px] font-semibold transition-colors", tab === t ? "text-paper" : "text-fog hover:text-paper")}>
-            {t}
+            {tr(t)}
             {tab === t && <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-volt" />}
           </button>
         ))}
@@ -88,11 +90,11 @@ export function ChannelView({ creator }: { creator: Creator }) {
               </div>
               <VideoGrid>{sorted.map((v) => <VideoCard key={v.id} video={v} />)}</VideoGrid>
             </>
-          ) : <EmptyState icon={ListVideo} title="No videos yet" body={`${creator.name} hasn't posted any videos.`} />
+          ) : <EmptyState icon={ListVideo} title={tr("No videos yet")} body={tr("{name} hasn't posted any videos.", { name: creator.name })} />
         )}
         {tab === "Shorts" && (
           shorts.length ? <div className="flex flex-wrap gap-3">{shorts.map((s) => <ShortCard key={s.id} short={s} />)}</div>
-          : <EmptyState icon={ListVideo} title="No Shorts yet" body={`${creator.name} hasn't posted any Shorts.`} />
+          : <EmptyState icon={ListVideo} title={tr("No Shorts yet")} body={tr("{name} hasn't posted any Shorts.", { name: creator.name })} />
         )}
         {tab === "Playlists" && (
           playlists.length ? (
@@ -108,19 +110,19 @@ export function ChannelView({ creator }: { creator: Creator }) {
                       </span>
                     </span>
                     <span className="mt-2.5 block font-semibold">{p.name}</span>
-                    <span className="text-[13px] text-fog">Play all</span>
+                    <span className="text-[13px] text-fog">{tr("Play all")}</span>
                   </Link>
                 );
               })}
             </div>
-          ) : <EmptyState icon={ListVideo} title="No playlists yet" body="Playlists this creator makes will appear here." />
+          ) : <EmptyState icon={ListVideo} title={tr("No playlists yet")} body={tr("Playlists this creator makes will appear here.")} />
         )}
         {tab === "About" && (
           <div className="grid max-w-4xl gap-10 md:grid-cols-[1.4fr_1fr]">
             <div>
-              <h2 className="font-display text-lg font-bold">Description</h2>
+              <h2 className="font-display text-lg font-bold">{tr("Description")}</h2>
               <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-paper/90">{creator.description}</p>
-              <h2 className="mt-8 font-display text-lg font-bold">Links</h2>
+              <h2 className="mt-8 font-display text-lg font-bold">{tr("Links")}</h2>
               <ul className="mt-2 space-y-2">
                 {creator.links.map((l) => (
                   <li key={l.url}>
@@ -132,10 +134,10 @@ export function ChannelView({ creator }: { creator: Creator }) {
               </ul>
             </div>
             <dl className="space-y-4 rounded-2xl border border-steel bg-charcoal p-5 text-sm">
-              <div className="flex items-center gap-3"><CalendarDays className="h-4 w-4 text-fog" /><dt className="sr-only">Joined</dt><dd>Joined {formatDate(creator.joinedAt)}</dd></div>
-              <div className="flex items-center gap-3"><Eye className="h-4 w-4 text-fog" /><dt className="sr-only">Views</dt><dd>{totalViews.toLocaleString("en-US")} views</dd></div>
-              <div className="flex items-center gap-3"><MapPin className="h-4 w-4 text-fog" /><dt className="sr-only">Location</dt><dd>{creator.location}</dd></div>
-              <div className="flex items-center gap-3"><ListVideo className="h-4 w-4 text-fog" /><dt className="sr-only">Category</dt><dd>{creator.primaryCategory}</dd></div>
+              <div className="flex items-center gap-3"><CalendarDays className="h-4 w-4 text-fog" /><dt className="sr-only">{tr("Joined")}</dt><dd>{tr("Joined")}{" "}{formatDate(creator.joinedAt)}</dd></div>
+              <div className="flex items-center gap-3"><Eye className="h-4 w-4 text-fog" /><dt className="sr-only">{tr("Views")}</dt><dd>{totalViews.toLocaleString("en-US")} {tr("views")}</dd></div>
+              <div className="flex items-center gap-3"><MapPin className="h-4 w-4 text-fog" /><dt className="sr-only">{tr("Location")}</dt><dd>{creator.location}</dd></div>
+              <div className="flex items-center gap-3"><ListVideo className="h-4 w-4 text-fog" /><dt className="sr-only">{tr("Category")}</dt><dd>{creator.primaryCategory}</dd></div>
             </dl>
           </div>
         )}

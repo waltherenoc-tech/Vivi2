@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import type { Creator } from "@/lib/types";
 import { formatCount } from "@/lib/format";
@@ -14,7 +15,7 @@ export function CreatorCard({ creator }: { creator: Creator }) {
           <span className="line-clamp-1">{creator.name}</span>
           {creator.verified && <VerifiedBadge />}
         </span>
-        <span className="mt-0.5 text-xs text-fog">{formatCount(creator.subscribers)} subscribers</span>
+        <span className="mt-0.5 text-xs text-fog">{formatCount(creator.subscribers)} {tr("subscribers")}</span>
         <span className="mt-1 text-xs text-mist">{creator.primaryCategory}</span>
       </Link>
       <div className="mt-4">

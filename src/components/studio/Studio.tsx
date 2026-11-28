@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -78,34 +80,34 @@ export function Studio() {
 
   if (!ready) return <div className="p-6"><Skeleton className="h-40 w-full" /></div>;
   if (!sb)
-    return <EmptyState icon={BarChart3} title="Vivi2 Studio needs accounts" body="Studio turns on when Supabase is connected. Add the keys to the environment, then sign in." />;
+    return <EmptyState icon={BarChart3} title={tr("Vivi2 Studio needs accounts")} body={tr("Studio turns on when Supabase is connected. Add the keys to the environment, then sign in.")} />;
   if (!user)
-    return <EmptyState icon={BarChart3} title="Sign in to open Vivi2 Studio" body="Manage your videos, see how they perform and customize your channel." action={<Link href="/sign-in?next=/studio" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">Sign in</Link>} />;
+    return <EmptyState icon={BarChart3} title={tr("Sign in to open Vivi2 Studio")} body={tr("Manage your videos, see how they perform and customize your channel.")} action={<Link href="/sign-in?next=/studio" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Sign in")}</Link>} />;
 
   async function checkStatus(v: VideoRow) {
     const r = await authedFetch(`/api/uploads/${v.id}`).then((x) => x.json()).catch(() => null);
-    if (r?.stage === "ready") toast("Video is live");
-    else if (r?.stage === "errored") toast("Processing failed", { tone: "error" });
-    else toast("Still processing", { tone: "info" });
+    if (r?.stage === "ready") toast(tr("Video is live"));
+    else if (r?.stage === "errored") toast(tr("Processing failed"), { tone: "error" });
+    else toast(tr("Still processing"), { tone: "info" });
     load();
   }
 
   async function setVisibility(v: VideoRow, visibility: VideoRow["visibility"]) {
     const { error } = await sb!.from("videos").update({ visibility }).eq("id", v.id);
-    if (error) return toast("Couldn't change visibility", { tone: "error" });
+    if (error) return toast(tr("Couldn't change visibility"), { tone: "error" });
     setVideos((xs) => xs?.map((x) => (x.id === v.id ? { ...x, visibility } : x)) ?? null);
-    toast(`Visibility set to ${visibility}`);
+    toast(tr("Visibility set to {v}", { v: tr(visibility === "public" ? "Public" : visibility === "unlisted" ? "Unlisted" : "Private") }));
   }
 
   async function remove(v: VideoRow) {
     const res = await authedFetch(`/api/videos/${v.id}`, { method: "DELETE" });
-    if (!res.ok) return toast("Couldn't delete the video. Try again.", { tone: "error" });
+    if (!res.ok) return toast(tr("Couldn't delete the video. Try again."), { tone: "error" });
     removeVideo(v.id);
     setVideos((xs) => xs?.filter((x) => x.id !== v.id) ?? null);
-    toast("Video deleted");
+    toast(tr("Video deleted"));
   }
 
-  const tabs: [Tab, string, typeof BarChart3][] = [["overview", "Overview", BarChart3], ["content", "Content", Film], ["settings", "Customization", Settings]];
+  const tabs: [Tab, string, typeof BarChart3][] = [["overview", tr("Overview"), BarChart3], ["content", tr("Content"), Film], ["settings", tr("Customization"), Settings]];
 
   return (
     <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6">
@@ -113,12 +115,12 @@ export function Studio() {
         <div className="flex items-center gap-4">
           <Avatar name={channel?.name ?? user.name} src={channel?.avatar_url ?? undefined} size={56} />
           <div>
-            <p className="text-xs text-fog">Vivi2 Studio</p>
+            <p className="text-xs text-fog">{tr("Vivi2 Studio")}</p>
             <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em]">{channel?.name ?? user.name}</h1>
             {channel && <Link href={`/channel/${channel.handle}`} className="text-sm text-fog hover:text-paper">@{channel.handle}</Link>}
           </div>
         </div>
-        <Link href="/upload" className="inline-flex h-10 items-center gap-2 rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink"><Upload className="h-4 w-4" />Upload video</Link>
+        <Link href="/upload" className="inline-flex h-10 items-center gap-2 rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink"><Upload className="h-4 w-4" />{tr("Upload video")}</Link>
       </header>
 
       <div role="tablist" className="no-scrollbar mb-6 flex gap-6 overflow-x-auto border-b border-steel">
@@ -145,7 +147,7 @@ export function Studio() {
               const Icon = I as typeof Eye;
               return (
                 <div key={label as string} className="rounded-2xl border border-steel bg-charcoal p-4">
-                  <p className="flex items-center gap-2 text-xs text-fog"><Icon className="h-3.5 w-3.5" />{label as string}</p>
+                  <p className="flex items-center gap-2 text-xs text-fog"><Icon className="h-3.5 w-3.5" />{tr(label as string)}</p>
                   <p className="mt-2 font-display text-[28px] font-extrabold tabular-nums leading-none">{value as string}</p>
                 </div>
               );
@@ -154,22 +156,22 @@ export function Studio() {
 
           <section className="rounded-2xl border border-steel bg-charcoal p-5">
             <div className="mb-4 flex items-end justify-between">
-              <h2 className="font-display text-lg font-bold">Views, last 28 days</h2>
-              <p className="text-xs text-fog">{series.reduce((n, d) => n + d.views, 0).toLocaleString("en-US")} views</p>
+              <h2 className="font-display text-lg font-bold">{tr("Views, last 28 days")}</h2>
+              <p className="text-xs text-fog">{series.reduce((n, d) => n + d.views, 0).toLocaleString("en-US")} {tr("views")}</p>
             </div>
-            <div className="flex h-40 items-end gap-[3px]" role="img" aria-label="Daily views over the last 28 days">
+            <div className="flex h-40 items-end gap-[3px]" role="img" aria-label={tr("Daily views over the last 28 days")}>
               {series.map((d) => {
                 const max = Math.max(1, ...series.map((x) => x.views));
                 return <div key={d.day} title={`${d.day}: ${d.views} views`} className="flex-1 rounded-t bg-volt/80 hover:bg-volt" style={{ height: `${Math.max(2, (d.views / max) * 100)}%`, opacity: d.views ? 1 : 0.25 }} />;
               })}
             </div>
-            <div className="mt-2 flex justify-between text-[11px] text-mist"><span>{formatDate(series[0].day)}</span><span>Today</span></div>
+            <div className="mt-2 flex justify-between text-[11px] text-mist"><span>{formatDate(series[0].day)}</span><span>{tr("Today")}</span></div>
           </section>
 
           <section>
-            <h2 className="mb-3 font-display text-lg font-bold">Top content</h2>
+            <h2 className="mb-3 font-display text-lg font-bold">{tr("Top content")}</h2>
             {videos.filter((v) => v.status === "ready").length === 0 ? (
-              <p className="rounded-xl border border-dashed border-steel px-4 py-6 text-sm text-fog">Your published videos and how they perform show up here.</p>
+              <p className="rounded-xl border border-dashed border-steel px-4 py-6 text-sm text-fog">{tr("Your published videos and how they perform show up here.")}</p>
             ) : (
               <ol className="space-y-2">
                 {[...videos].filter((v) => v.status === "ready").sort((a, b) => Number(b.view_count) - Number(a.view_count)).slice(0, 5).map((v, i) => (
@@ -178,7 +180,7 @@ export function Studio() {
                       <span className="w-6 text-right font-display text-xl font-extrabold text-mist">{i + 1}</span>
                       <Thumb v={v} />
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold">{v.title}</span>
-                      <span className="text-sm tabular-nums text-fog">{formatCount(Number(v.view_count))} views</span>
+                      <span className="text-sm tabular-nums text-fog">{formatCount(Number(v.view_count))} {tr("views")}</span>
                     </Link>
                   </li>
                 ))}
@@ -188,12 +190,12 @@ export function Studio() {
         </div>
       ) : tab === "content" ? (
         videos.length === 0 ? (
-          <EmptyState icon={Film} title="No videos yet" body="Upload your first video. It'll appear here while it processes and after it goes live." action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">Upload video</Link>} />
+          <EmptyState icon={Film} title={tr("No videos yet")} body={tr("Upload your first video. It'll appear here while it processes and after it goes live.")} action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Upload video")}</Link>} />
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-steel">
             <table className="w-full min-w-[820px] text-sm">
               <thead className="bg-charcoal text-left text-xs text-fog">
-                <tr><th className="px-4 py-3 font-medium">Video</th><th className="px-3 font-medium">Status</th><th className="px-3 font-medium">Visibility</th><th className="px-3 text-right font-medium">Views</th><th className="px-3 text-right font-medium">Likes</th><th className="px-3 text-right font-medium">Comments</th><th className="px-3 font-medium">Date</th><th className="px-3" /></tr>
+                <tr><th className="px-4 py-3 font-medium">{tr("Video")}</th><th className="px-3 font-medium">{tr("Status")}</th><th className="px-3 font-medium">{tr("Visibility")}</th><th className="px-3 text-right font-medium">{tr("Views")}</th><th className="px-3 text-right font-medium">{tr("Likes")}</th><th className="px-3 text-right font-medium">{tr("Comments")}</th><th className="px-3 font-medium">{tr("Date")}</th><th className="px-3" /></tr>
               </thead>
               <tbody>
                 {videos.map((v) => (
@@ -203,14 +205,14 @@ export function Studio() {
                         <Thumb v={v} />
                         <div className="min-w-0">
                           <p className="line-clamp-2 font-semibold">{v.title}</p>
-                          <p className="text-xs text-mist">{v.is_short ? "Short" : CATEGORIES[(v.category_id ?? 5) - 1]}</p>
+                          <p className="text-xs text-mist">{v.is_short ? tr("Short") : CATEGORIES[(v.category_id ?? 5) - 1]}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3"><span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS[v.status].cls)}>{STATUS[v.status].label}</span></td>
+                    <td className="px-3"><span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS[v.status].cls)}>{tr(STATUS[v.status].label)}</span></td>
                     <td className="px-3">
-                      <select aria-label="Visibility" value={v.visibility} onChange={(e) => setVisibility(v, e.target.value as VideoRow["visibility"])} className="h-8 rounded-lg border border-steel bg-ink px-2 text-sm">
-                        <option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option>
+                      <select aria-label={tr("Visibility")} value={v.visibility} onChange={(e) => setVisibility(v, e.target.value as VideoRow["visibility"])} className="h-8 rounded-lg border border-steel bg-ink px-2 text-sm">
+                        <option value="public">{tr("Public")}</option><option value="unlisted">{tr("Unlisted")}</option><option value="private">{tr("Private")}</option>
                       </select>
                     </td>
                     <td className="px-3 text-right tabular-nums">{formatCount(Number(v.view_count))}</td>
@@ -220,10 +222,10 @@ export function Studio() {
                     <td className="px-3">
                       <div className="flex justify-end gap-1">
                         {(v.status === "uploading" || v.status === "processing") && (
-                          <button onClick={() => checkStatus(v)} aria-label="Check processing status" title="Check status" className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper"><RefreshCw className="h-4 w-4" /></button>
+                          <button onClick={() => checkStatus(v)} aria-label={tr("Check processing status")} title={tr("Check status")} className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper"><RefreshCw className="h-4 w-4" /></button>
                         )}
-                        <button onClick={() => setEditing(v)} aria-label={`Edit ${v.title}`} title="Edit details" className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper"><Pencil className="h-4 w-4" /></button>
-                        <button onClick={() => setDeleting(v)} aria-label={`Delete ${v.title}`} title="Delete" className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-danger"><Trash2 className="h-4 w-4" /></button>
+                        <button onClick={() => setEditing(v)} aria-label={`Edit ${v.title}`} title={tr("Edit details")} className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper"><Pencil className="h-4 w-4" /></button>
+                        <button onClick={() => setDeleting(v)} aria-label={`Delete ${v.title}`} title={tr("Delete")} className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-danger"><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>
                   </tr>
@@ -236,12 +238,12 @@ export function Studio() {
         channel && <ChannelSettings channel={channel} onSaved={load} />
       )}
 
-      {editing && <EditVideo video={editing} onClose={() => setEditing(null)} onSaved={(patch) => { setVideos((xs) => xs?.map((x) => (x.id === editing.id ? { ...x, ...patch } : x)) ?? null); setEditing(null); toast("Changes saved"); }} />}
+      {editing && <EditVideo video={editing} onClose={() => setEditing(null)} onSaved={(patch) => { setVideos((xs) => xs?.map((x) => (x.id === editing.id ? { ...x, ...patch } : x)) ?? null); setEditing(null); toast(tr("Changes saved")); }} />}
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove(deleting)}
-        title="Delete video?"
+        title={tr("Delete video?")}
         body={`"${deleting?.title ?? ""}" will be removed from Vivi2 and from the video host, with its likes and comments. This can't be undone.`}
         confirmLabel="Delete video"
       />
@@ -266,20 +268,20 @@ function EditVideo({ video, onClose, onSaved }: { video: VideoRow; onClose: () =
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function save() {
-    if (!title.trim()) return setError("Add a title.");
+    if (!title.trim()) return setError(tr("Add a title."));
     setBusy(true);
     const patch = { title: title.trim().slice(0, 100), description: description.slice(0, 5000), category_id: categoryId };
     const { error } = await getSupabase()!.from("videos").update(patch).eq("id", video.id);
     setBusy(false);
-    if (error) return setError("Couldn't save. Try again.");
+    if (error) return setError(tr("Couldn't save. Try again."));
     onSaved(patch);
   }
   return (
-    <Dialog open onClose={onClose} title="Edit video details" footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save changes</Button></>}>
+    <Dialog open onClose={onClose} title={tr("Edit video details")} footer={<><Button variant="ghost" onClick={onClose}>{tr("Cancel")}</Button><Button variant="primary" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{tr("Save changes")}</Button></>}>
       <div className="space-y-4">
-        <label className="block text-sm font-medium">Title<input value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} className={cn(field, "mt-1.5 h-10")} /></label>
-        <label className="block text-sm font-medium">Description<textarea value={description} maxLength={5000} rows={5} onChange={(e) => setDescription(e.target.value)} className={cn(field, "mt-1.5 py-2")} /></label>
-        <label className="block text-sm font-medium">Category
+        <label className="block text-sm font-medium">{tr("Title")}<input value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} className={cn(field, "mt-1.5 h-10")} /></label>
+        <label className="block text-sm font-medium">{tr("Description")}<textarea value={description} maxLength={5000} rows={5} onChange={(e) => setDescription(e.target.value)} className={cn(field, "mt-1.5 py-2")} /></label>
+        <label className="block text-sm font-medium">{tr("Category")}
           <select value={categoryId} onChange={(e) => setCategoryId(Number(e.target.value))} className={cn(field, "mt-1.5 h-10")}>{CATEGORIES.map((c, i) => <option key={c} value={i + 1}>{c}</option>)}</select>
         </label>
         {error && <p className="text-sm text-danger">{error}</p>}
@@ -299,58 +301,58 @@ function ChannelSettings({ channel, onSaved }: { channel: ChannelRow; onSaved: (
   async function uploadImage(file: File, kind: "avatar" | "banner") {
     const sb = getSupabase();
     if (!sb || !user) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return toast("Use a JPG, PNG or WebP image", { tone: "error" });
-    if (file.size > 5 * 1024 * 1024) return toast("Images can be up to 5 MB", { tone: "error" });
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return toast(tr("Use a JPG, PNG or WebP image"), { tone: "error" });
+    if (file.size > 5 * 1024 * 1024) return toast(tr("Images can be up to 5 MB"), { tone: "error" });
     const path = `${user.id}/${kind}-${Date.now()}.${file.type.split("/")[1].replace("jpeg", "jpg")}`;
     const { error } = await sb.storage.from("images").upload(path, file, { contentType: file.type });
-    if (error) return toast("Upload failed. Try again.", { tone: "error" });
+    if (error) return toast(tr("Upload failed. Try again."), { tone: "error" });
     const url = sb.storage.from("images").getPublicUrl(path).data.publicUrl;
     await sb.from("channels").update(kind === "avatar" ? { avatar_url: url } : { banner_url: url }).eq("id", channel.id);
     if (kind === "avatar") await sb.from("profiles").update({ avatar_url: url }).eq("id", user.id);
-    toast(kind === "avatar" ? "Profile picture updated" : "Banner updated");
+    toast(kind === "avatar" ? tr("Profile picture updated") : tr("Banner updated"));
     onSaved();
   }
 
   async function save() {
     const sb = getSupabase();
     if (!sb || !user) return;
-    if (!name.trim()) return toast("Add a channel name", { tone: "error" });
+    if (!name.trim()) return toast(tr("Add a channel name"), { tone: "error" });
     const parsed = links.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter(([l, u]) => l && /^https?:\/\//.test(u ?? "")).slice(0, 5).map(([label, url]) => ({ label: label.slice(0, 30), url: url.slice(0, 200) }));
     setBusy(true);
     const { error } = await sb.from("channels").update({ name: name.trim().slice(0, 60), description: description.slice(0, 1000), links: parsed }).eq("id", channel.id);
     await sb.from("profiles").update({ name: name.trim().slice(0, 60) }).eq("id", user.id);
     setBusy(false);
-    if (error) return toast("Couldn't save. Try again.", { tone: "error" });
-    toast("Channel updated");
+    if (error) return toast(tr("Couldn't save. Try again."), { tone: "error" });
+    toast(tr("Channel updated"));
     onSaved();
   }
 
   return (
     <div className="grid max-w-4xl gap-8 lg:grid-cols-[1fr_320px]">
       <div className="space-y-5">
-        <label className="block text-sm font-medium">Channel name<input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={cn(field, "mt-1.5 h-11")} /></label>
-        <label className="block text-sm font-medium">Description<textarea value={description} maxLength={1000} rows={5} onChange={(e) => setDescription(e.target.value)} className={cn(field, "mt-1.5 py-3")} placeholder="Tell viewers what your channel is about" /></label>
-        <label className="block text-sm font-medium">Links
-          <textarea value={links} rows={3} onChange={(e) => setLinks(e.target.value)} className={cn(field, "mt-1.5 py-3 font-mono text-sm")} placeholder={"Instagram | https://instagram.com/you\nWebsite | https://yoursite.com"} />
-          <span className="mt-1 block text-xs font-normal text-mist">One per line: label | URL. Up to 5.</span>
+        <label className="block text-sm font-medium">{tr("Channel name")}<input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={cn(field, "mt-1.5 h-11")} /></label>
+        <label className="block text-sm font-medium">{tr("Description")}<textarea value={description} maxLength={1000} rows={5} onChange={(e) => setDescription(e.target.value)} className={cn(field, "mt-1.5 py-3")} placeholder={tr("Tell viewers what your channel is about")} /></label>
+        <label className="block text-sm font-medium">{tr("Links")}
+          <textarea value={links} rows={3} onChange={(e) => setLinks(e.target.value)} className={cn(field, "mt-1.5 py-3 font-mono text-sm")} placeholder={tr("Instagram | https://instagram.com/you\nWebsite | https://yoursite.com")} />
+          <span className="mt-1 block text-xs font-normal text-mist">{tr("One per line: label | URL. Up to 5.")}</span>
         </label>
-        <Button variant="primary" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save changes</Button>
+        <Button variant="primary" onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{tr("Save changes")}</Button>
       </div>
       <div className="space-y-5">
         <div>
-          <p className="mb-2 text-sm font-medium">Profile picture</p>
+          <p className="mb-2 text-sm font-medium">{tr("Profile picture")}</p>
           <div className="flex items-center gap-4">
             <Avatar name={channel.name} src={channel.avatar_url ?? undefined} size={72} />
-            <label className="cursor-pointer rounded-full border border-steel px-4 py-2 text-sm font-semibold hover:bg-graphite">Change<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0], "avatar")} /></label>
+            <label className="cursor-pointer rounded-full border border-steel px-4 py-2 text-sm font-semibold hover:bg-graphite">{tr("Change")}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0], "avatar")} /></label>
           </div>
         </div>
         <div>
-          <p className="mb-2 text-sm font-medium">Banner</p>
+          <p className="mb-2 text-sm font-medium">{tr("Banner")}</p>
           <div className="relative aspect-[4/1] overflow-hidden rounded-xl bg-graphite">
             {channel.banner_url && <Image src={channel.banner_url} alt="" fill sizes="320px" className="object-cover" />}
           </div>
-          <label className="mt-2 inline-block cursor-pointer rounded-full border border-steel px-4 py-2 text-sm font-semibold hover:bg-graphite">Upload banner<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0], "banner")} /></label>
-          <p className="mt-1 text-xs text-mist">2048 × 512 recommended, up to 5 MB.</p>
+          <label className="mt-2 inline-block cursor-pointer rounded-full border border-steel px-4 py-2 text-sm font-semibold hover:bg-graphite">{tr("Upload banner")}<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadImage(e.target.files[0], "banner")} /></label>
+          <p className="mt-1 text-xs text-mist">{tr("2048 × 512 recommended, up to 5 MB.")}</p>
         </div>
       </div>
     </div>

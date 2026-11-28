@@ -1,5 +1,8 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
+import { LangToggle } from "../ui/LangToggle";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -20,7 +23,7 @@ import { VideoCard, VideoGrid, VideoRow } from "../video/VideoCard";
 import { PageHeader } from "./PageHeader";
 
 const lookup = (ids: string[]) => ids.map((id) => catalog.getVideo(id)).filter(Boolean) as Video[];
-const exploreBtn = <Link href="/" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">Find something to watch</Link>;
+const ExploreBtn = () => <Link href="/" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Find something to watch")}</Link>;
 
 function Loading() {
   return <div className="space-y-5">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-36 w-full max-w-3xl" />)}</div>;
@@ -28,7 +31,7 @@ function Loading() {
 
 function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} className="-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper">
+    <button onClick={onClick} aria-label={tr(label)} title={tr(label)} className="-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper">
       <X className="h-[18px] w-[18px]" />
     </button>
   );
@@ -53,28 +56,28 @@ export function HistoryView() {
   return (
     <div className="mx-auto max-w-[1000px] px-4 py-6 sm:px-6">
       <PageHeader
-        title="History"
+        title={tr("History")}
         note={DEVICE_NOTE}
-        action={history.length > 0 && <Button variant="secondary" onClick={() => setConfirm(true)}><Trash2 className="h-4 w-4" />Clear all history</Button>}
+        action={history.length > 0 && <Button variant="secondary" onClick={() => setConfirm(true)}><Trash2 className="h-4 w-4" />{tr("Clear all history")}</Button>}
       />
       {!hydrated ? <Loading /> : history.length === 0 ? (
-        <EmptyState icon={History} title="Nothing watched yet" body="Videos you watch show up here so you can find them again. History also shapes your recommendations." action={exploreBtn} />
+        <EmptyState icon={History} title={tr("Nothing watched yet")} body={tr("Videos you watch show up here so you can find them again. History also shapes your recommendations.")} action={<ExploreBtn />} />
       ) : (
         <div className="space-y-8">
           {groups.map(([label, items]) => (
             <section key={label}>
-              <h2 className="mb-4 font-display text-lg font-bold">{label}</h2>
+              <h2 className="mb-4 font-display text-lg font-bold">{tr(label)}</h2>
               <div className="space-y-5">
                 {items.map((h) => {
                   const v = catalog.getVideo(h.videoId);
-                  return v ? <VideoRow key={h.videoId} video={v} actions={<RemoveButton label="Remove from history" onClick={() => removeHistory(h.videoId)} />} /> : null;
+                  return v ? <VideoRow key={h.videoId} video={v} actions={<RemoveButton label={tr("Remove from history")} onClick={() => removeHistory(h.videoId)} />} /> : null;
                 })}
               </div>
             </section>
           ))}
         </div>
       )}
-      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={() => { clearHistory(); toast("History cleared"); }} title="Clear watch history?" body="This removes every video from your history on this device and resets your recommendations. It can't be undone." confirmLabel="Clear history" />
+      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={() => { clearHistory(); toast(tr("History cleared")); }} title={tr("Clear watch history?")} body={tr("This removes every video from your history on this device and resets your recommendations. It can't be undone.")} confirmLabel="Clear history" />
     </div>
   );
 }
@@ -85,13 +88,13 @@ export function ListView({ kind }: { kind: "later" | "liked" }) {
   const ids = kind === "later" ? lib.watchLater : lib.liked.filter((id) => catalog.getVideo(id));
   const vids = lookup(ids);
   const conf = kind === "later"
-    ? { title: "Watch Later", icon: Clock, empty: "Save videos for later", body: "Use the menu on any video or the Watch later button on the watch page.", remove: (id: string) => lib.removeWatchLater(id), removeLabel: "Remove from Watch Later" }
-    : { title: "Liked Videos", icon: ThumbsUp, empty: "No liked videos yet", body: "Tap the thumbs up on videos you enjoy. They'll be collected here.", remove: (id: string) => lib.toggleLike(id), removeLabel: "Remove like" };
+    ? { title: tr("Watch Later"), icon: Clock, empty: tr("Save videos for later"), body: tr("Use the menu on any video or the Watch later button on the watch page."), remove: (id: string) => lib.removeWatchLater(id), removeLabel: "Remove from Watch Later" }
+    : { title: tr("Liked Videos"), icon: ThumbsUp, empty: tr("No liked videos yet"), body: tr("Tap the thumbs up on videos you enjoy. They'll be collected here."), remove: (id: string) => lib.toggleLike(id), removeLabel: "Remove like" };
   return (
     <div className="mx-auto max-w-[1000px] px-4 py-6 sm:px-6">
-      <PageHeader title={conf.title} note={lib.hydrated && vids.length ? `${vids.length} ${vids.length === 1 ? "video" : "videos"}. ${DEVICE_NOTE}` : DEVICE_NOTE} />
+      <PageHeader title={conf.title} note={lib.hydrated && vids.length ? `${vids.length === 1 ? tr("1 video") : tr("{n} videos", { n: vids.length })}. ${tr(DEVICE_NOTE)}` : DEVICE_NOTE} />
       {!lib.hydrated ? <Loading /> : vids.length === 0 ? (
-        <EmptyState icon={conf.icon} title={conf.empty} body={conf.body} action={exploreBtn} />
+        <EmptyState icon={conf.icon} title={conf.empty} body={conf.body} action={<ExploreBtn />} />
       ) : (
         <div className="space-y-5">
           {vids.map((v) => <VideoRow key={v.id} video={v} actions={<RemoveButton label={conf.removeLabel} onClick={() => conf.remove(v.id)} />} />)}
@@ -109,12 +112,12 @@ export function SubscriptionsView() {
   const suggestions = [...catalog.listCreators()].filter((c) => !subscriptions.includes(c.id)).sort((a, b) => b.subscribers - a.subscribers);
   return (
     <div className="mx-auto max-w-[1800px] px-4 py-6 sm:px-6">
-      <PageHeader title="Subscriptions" note={hydrated && subbed.length ? `Latest from ${subbed.length} ${subbed.length === 1 ? "channel" : "channels"}` : undefined} />
+      <PageHeader title={tr("Subscriptions")} note={hydrated && subbed.length ? subbed.length === 1 ? tr("Latest from 1 channel") : tr("Latest from {n} channels", { n: subbed.length }) : undefined} />
       {!hydrated ? <Loading /> : subbed.length === 0 ? (
         <>
-          <EmptyState icon={Users} title="Follow creators you like" body="Subscribe to channels and their newest uploads land here, in order, with nothing in between." />
-          <SectionHeader title="Popular creators" />
-          <Rail label="Popular creators">{suggestions.map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
+          <EmptyState icon={Users} title={tr("Follow creators you like")} body={tr("Subscribe to channels and their newest uploads land here, in order, with nothing in between.")} />
+          <SectionHeader title={tr("Popular creators")} />
+          <Rail label={tr("Popular creators")}>{suggestions.map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
         </>
       ) : (
         <div className="space-y-10">
@@ -129,8 +132,8 @@ export function SubscriptionsView() {
           <VideoGrid>{feed.map((v) => <VideoCard key={v.id} video={v} />)}</VideoGrid>
           {suggestions.length > 0 && (
             <section>
-              <SectionHeader title="More creators to follow" />
-              <Rail label="Suggested creators">{suggestions.slice(0, 8).map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
+              <SectionHeader title={tr("More creators to follow")} />
+              <Rail label={tr("Suggested creators")}>{suggestions.slice(0, 8).map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
             </section>
           )}
         </div>
@@ -146,10 +149,10 @@ function Shelf({ title, href, icon: Icon, ids, empty }: { title: string; href: s
       <SectionHeader
         title={title}
         note={`${ids.length} ${ids.length === 1 ? "video" : "videos"}`}
-        action={ids.length > 0 && <Link href={href} className="rounded-full px-3 py-1.5 text-sm font-semibold text-volt hover:bg-graphite">See all</Link>}
+        action={ids.length > 0 && <Link href={href} className="rounded-full px-3 py-1.5 text-sm font-semibold text-volt hover:bg-graphite">{tr("See all")}</Link>}
       />
       {vids.length ? <VideoGrid>{vids.map((v) => <VideoCard key={v.id} video={v} />)}</VideoGrid> : (
-        <p className="flex items-center gap-3 rounded-xl border border-dashed border-steel px-4 py-5 text-sm text-fog"><Icon className="h-5 w-5 text-mist" />{empty}</p>
+        <p className="flex items-center gap-3 rounded-xl border border-dashed border-steel px-4 py-5 text-sm text-fog"><Icon className="h-5 w-5 text-mist" />{tr(empty)}</p>
       )}
     </section>
   );
@@ -165,20 +168,21 @@ export function LibraryView() {
   if (!lib.hydrated) return <div className="px-6 py-6"><Loading /></div>;
   return (
     <div className="mx-auto max-w-[1800px] space-y-12 px-4 py-6 sm:px-6">
-      <PageHeader title="My Library" note={DEVICE_NOTE} />
+      <PageHeader title={tr("My Library")} note={DEVICE_NOTE} />
+      <LangToggle className="mb-5" />
       <Link href="/downloads" className="flex items-center gap-3 rounded-2xl bg-charcoal px-4 py-3.5 hover:bg-graphite">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-volt text-volt-ink"><ArrowDownToLine className="h-5 w-5" /></span>
-        <span className="flex-1"><span className="block font-semibold">Downloads</span><span className="block text-[13px] text-fog">Watch without internet</span></span>
+        <span className="flex-1"><span className="block font-semibold">{tr("Downloads")}</span><span className="block text-[13px] text-fog">{tr("Watch without internet")}</span></span>
         <ChevronRight className="h-5 w-5 text-fog" />
       </Link>
-      <Shelf title="History" href="/history" icon={History} ids={lib.history.map((h) => h.videoId)} empty="Videos you watch will appear here." />
-      <Shelf title="Watch Later" href="/watch-later" icon={Clock} ids={lib.watchLater} empty="Nothing saved for later yet." />
-      <Shelf title="Liked Videos" href="/liked" icon={ThumbsUp} ids={lib.liked.filter((id) => catalog.getVideo(id))} empty="Videos you like will appear here." />
+      <Shelf title={tr("History")} href="/history" icon={History} ids={lib.history.map((h) => h.videoId)} empty="Videos you watch will appear here." />
+      <Shelf title={tr("Watch Later")} href="/watch-later" icon={Clock} ids={lib.watchLater} empty="Nothing saved for later yet." />
+      <Shelf title={tr("Liked Videos")} href="/liked" icon={ThumbsUp} ids={lib.liked.filter((id) => catalog.getVideo(id))} empty="Videos you like will appear here." />
 
       <section>
-        <SectionHeader title="Playlists" note={`${lib.playlists.length} ${lib.playlists.length === 1 ? "playlist" : "playlists"}`} action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New playlist</Button>} />
+        <SectionHeader title={tr("Playlists")} note={`${lib.playlists.length} ${lib.playlists.length === 1 ? "playlist" : "playlists"}`} action={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />{tr("New playlist")}</Button>} />
         {lib.playlists.length === 0 ? (
-          <p className="flex items-center gap-3 rounded-xl border border-dashed border-steel px-4 py-5 text-sm text-fog"><ListVideo className="h-5 w-5 text-mist" />Create a playlist, or use Save on any video to add it to one.</p>
+          <p className="flex items-center gap-3 rounded-xl border border-dashed border-steel px-4 py-5 text-sm text-fog"><ListVideo className="h-5 w-5 text-mist" />{tr("Create a playlist, or use Save on any video to add it to one.")}</p>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {lib.playlists.map((p) => {
@@ -194,7 +198,7 @@ export function LibraryView() {
                   <div className="mt-2.5 flex items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold">{p.name}</p>
-                      <p className="text-[13px] text-fog">{first ? "Play all" : "Empty playlist. Add videos with Save."}</p>
+                      <p className="text-[13px] text-fog">{first ? tr("Play all") : tr("Empty playlist. Add videos with Save.")}</p>
                     </div>
                     <button onClick={() => setToDelete(p.id)} aria-label={`Delete ${p.name}`} className="grid h-8 w-8 place-items-center rounded-full text-fog hover:bg-graphite hover:text-danger"><Trash2 className="h-4 w-4" /></button>
                   </div>
@@ -205,18 +209,18 @@ export function LibraryView() {
         )}
       </section>
 
-      <Dialog open={creating} onClose={() => setCreating(false)} title="New playlist"
-        footer={<><Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button><Button variant="primary" disabled={!name.trim()} onClick={() => { lib.createPlaylist(name); toast(`Created ${name.trim()}`); setName(""); setCreating(false); }}>Create</Button></>}
+      <Dialog open={creating} onClose={() => setCreating(false)} title={tr("New playlist")}
+        footer={<><Button variant="ghost" onClick={() => setCreating(false)}>{tr("Cancel")}</Button><Button variant="primary" disabled={!name.trim()} onClick={() => { lib.createPlaylist(name); toast(`Created ${name.trim()}`); setName(""); setCreating(false); }}>{tr("Create")}</Button></>}
       >
-        <label htmlFor="pl-name" className="text-xs font-medium text-fog">Name</label>
-        <input id="pl-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-steel bg-ink px-3 text-sm focus:border-volt/70 focus:outline-none" placeholder="Weekend watchlist" />
+        <label htmlFor="pl-name" className="text-xs font-medium text-fog">{tr("Name")}</label>
+        <input id="pl-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-steel bg-ink px-3 text-sm focus:border-volt/70 focus:outline-none" placeholder={tr("Weekend watchlist")} />
       </Dialog>
       <ConfirmDialog
         open={toDelete !== null}
         onClose={() => setToDelete(null)}
         onConfirm={() => { const p = lib.playlists.find((x) => x.id === toDelete); lib.deletePlaylist(toDelete!); toast(`Deleted ${p?.name ?? "playlist"}`); }}
-        title="Delete playlist?"
-        body="The playlist will be removed. The videos in it stay on Vivi2."
+        title={tr("Delete playlist?")}
+        body={tr("The playlist will be removed. The videos in it stay on Vivi2.")}
         confirmLabel="Delete playlist"
       />
     </div>

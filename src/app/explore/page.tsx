@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { SectionHeader, Rail } from "@/components/home/Rail";
@@ -18,12 +20,12 @@ export default function ExplorePage() {
   return (
     <div className="mx-auto max-w-[1800px] space-y-12 px-4 pb-10 pt-6 sm:px-6">
       <header>
-        <h1 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] sm:text-5xl">Explore</h1>
-        <p className="mt-2 max-w-prose text-fog">Browse by topic, find creators before everyone else does, or settle in with something long.</p>
+        <h1 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] sm:text-5xl">{tr("Explore")}</h1>
+        <p className="mt-2 max-w-prose text-fog">{tr("Browse by topic, find creators before everyone else does, or settle in with something long.")}</p>
       </header>
 
       <section>
-        <SectionHeader title="Browse by category" />
+        <SectionHeader title={tr("Browse by category")} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {CATEGORIES.map((c) => {
             const list = videos.filter((v) => v.category === c);
@@ -33,8 +35,8 @@ export default function ExplorePage() {
                 {top?.thumbnailUrl && <Image src={top.thumbnailUrl} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover opacity-60 transition-[opacity,transform] duration-300 group-hover:scale-[1.03] group-hover:opacity-80" />}
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <span className="absolute bottom-3 left-4">
-                  <span className="block font-display text-xl font-bold tracking-tight">{c}</span>
-                  <span className="text-xs text-fog">{list.length ? `${list.length} videos, ${formatCount(list.reduce((n, v) => n + v.views, 0))} views` : "Nothing here yet"}</span>
+                  <span className="block font-display text-xl font-bold tracking-tight">{tr(c)}</span>
+                  <span className="text-xs text-fog">{list.length ? `${list.length} videos, ${formatCount(list.reduce((n, v) => n + v.views, 0))} views` : tr("Nothing here yet")}</span>
                 </span>
               </Link>
             );
@@ -43,12 +45,12 @@ export default function ExplorePage() {
       </section>
 
       {rising.length > 0 && <section>
-        <SectionHeader title="Rising creators" note="Smaller channels growing fast. Subscribe early." />
-        <Rail label="Rising creators">{rising.map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
+        <SectionHeader title={tr("Rising creators")} note={tr("Smaller channels growing fast. Subscribe early.")} />
+        <Rail label={tr("Rising creators")}>{rising.map((c) => <CreatorCard key={c.id} creator={c} />)}</Rail>
       </section>}
 
       {deep.length > 0 && <section>
-        <SectionHeader title="Worth the long watch" note="Twenty minutes or more" />
+        <SectionHeader title={tr("Worth the long watch")} note={tr("Twenty minutes or more")} />
         <VideoGrid>{deep.map((v) => <VideoCard key={v.id} video={v} />)}</VideoGrid>
       </section>}
     </div>

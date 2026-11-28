@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -35,7 +37,7 @@ export function Spotlight({ video }: { video: Video }) {
   }, [source.url, source.kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section aria-label="Featured video" className="relative overflow-hidden rounded-[20px] border border-steel/60 bg-charcoal">
+    <section aria-label={tr("Featured video")} className="relative overflow-hidden rounded-[20px] border border-steel/60 bg-charcoal">
       <div className="grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <Link href={`/watch/${video.id}`} className="relative block aspect-video overflow-hidden bg-ink" aria-label={`Watch ${video.title}`}>
           <Image src={video.thumbnailUrl} alt="" fill priority sizes="(min-width:1024px) 60vw, 100vw" className="object-cover" />
@@ -55,7 +57,7 @@ export function Spotlight({ video }: { video: Video }) {
         {playing && (
           <button
             onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? "Unmute preview" : "Mute preview"}
+            aria-label={muted ? tr("Unmute preview") : tr("Mute preview")}
             className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80 lg:right-[calc(39.2%+12px)]"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -76,20 +78,20 @@ export function Spotlight({ video }: { video: Video }) {
           </div>
           <div>
             <p className="mb-4 text-[13px] text-mist" suppressHydrationWarning>
-              {formatViews(video.views)} in {timeAgo(video.publishedAt).replace(" ago", "")}
+              {formatViews(video.views)} · {timeAgo(video.publishedAt)}
             </p>
             <div className="grid grid-cols-2 gap-2 sm:flex">
               <Link href={`/watch/${video.id}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-volt px-4 sm:px-6 text-[15px] font-semibold text-volt-ink hover:bg-[#d6ff52]">
                 <Play className="h-5 w-5 fill-current" />
-                Watch now
+                {tr("Watch now")}
               </Link>
               <button
-                onClick={() => { toggleWatchLater(video.id); toast(saved ? "Removed from Watch Later" : "Saved to Watch Later"); }}
+                onClick={() => { toggleWatchLater(video.id); toast(saved ? tr("Removed from Watch Later") : tr("Saved to Watch Later")); }}
                 aria-pressed={saved}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-steel px-4 sm:px-5 text-[15px] font-semibold hover:bg-graphite"
               >
                 <Clock className="h-5 w-5" />
-                {saved ? "Saved" : "Watch later"}
+                {saved ? tr("Saved") : tr("Watch later")}
               </button>
             </div>
           </div>

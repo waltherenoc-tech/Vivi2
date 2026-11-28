@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
@@ -44,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-volt focus:px-4 focus:py-2 focus:text-volt-ink">
-        Skip to content
+        {tr("Skip to content")}
       </a>
       <Header onMenu={onMenu} />
       {!immersive && <Sidebar collapsed={sidebarCollapsed} />}
@@ -53,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-[60] animate-fade-in bg-black/60" onClick={() => setDrawer(false)}>
           <div className="thin-scrollbar h-full w-[264px] overflow-y-auto border-r border-steel bg-ink" onClick={(e) => e.stopPropagation()}>
             <div className="flex h-[var(--header-h)] items-center gap-2 px-4">
-              <button aria-label="Close navigation" onClick={() => setDrawer(false)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-graphite">
+              <button aria-label={tr("Close navigation")} onClick={() => setDrawer(false)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-graphite">
                 <X className="h-5 w-5" />
               </button>
               <Logo />

@@ -1,5 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+
 import { BellRing } from "lucide-react";
 import { useLibrary } from "@/lib/store/library";
 import { Button } from "../ui/Button";
@@ -16,13 +18,13 @@ export function SubscribeButton({ creatorId, creatorName, size = "md" }: { creat
       aria-pressed={on}
       onClick={() => {
         toggleSubscription(creatorId);
-        toast(on ? `Unsubscribed from ${creatorName}` : `Subscribed to ${creatorName}`, {
-          action: { label: "Undo", onClick: () => toggleSubscription(creatorId) },
+        toast(on ? tr("Unsubscribed from {name}", { name: creatorName }) : tr("Subscribed to {name}", { name: creatorName }), {
+          action: { label: tr("Undo"), onClick: () => toggleSubscription(creatorId) },
         });
       }}
     >
       {on && <BellRing className="h-4 w-4" />}
-      {on ? "Subscribed" : "Subscribe"}
+      {on ? tr("Subscribed") : tr("Subscribe")}
     </Button>
   );
 }

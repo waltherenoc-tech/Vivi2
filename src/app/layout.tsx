@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ToastProvider } from "@/components/ui/Toast";
 import { LibraryProvider } from "@/lib/store/library";
 import { SessionProvider } from "@/lib/store/session";
+import { I18nProvider } from "@/lib/i18n-provider";
 
 export const metadata: Metadata = {
   title: { default: "Vivi2 — Videos that feel alive", template: "%s · Vivi2" },
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="antialiased">
       <body>
+        <I18nProvider>
         <SessionProvider>
           <LibraryProvider>
             <ToastProvider>
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </ToastProvider>
           </LibraryProvider>
         </SessionProvider>
+        </I18nProvider>
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -26,7 +28,7 @@ export function OfflineSupport() {
       href="/downloads"
       className="fixed inset-x-3 bottom-[calc(var(--mobile-nav-h)+env(safe-area-inset-bottom)+18px)] z-50 flex items-center gap-2 rounded-2xl bg-paper px-4 py-3 text-sm font-semibold text-ink shadow-lg md:inset-x-auto md:bottom-6 md:left-6"
     >
-      <WifiOff className="h-4 w-4" /> No internet. Watch your downloads
+      <WifiOff className="h-4 w-4" /> {tr("No internet. Watch your downloads")}
     </Link>
   );
 }

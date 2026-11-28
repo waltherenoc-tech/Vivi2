@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { ArrowDownToLine, Play, Trash2, WifiOff, X } from "lucide-react";
 import { formatBytes, getDownload, removeDownload, useDownloads, type DownloadMeta } from "@/lib/offline/downloads";
@@ -46,7 +48,7 @@ function OfflinePlayer({ meta, onClose }: { meta: DownloadMeta; onClose: () => v
   return (
     <div role="dialog" aria-modal aria-label={meta.title} className="theme-dark fixed inset-0 z-[70] flex flex-col bg-black pt-[env(safe-area-inset-top)]">
       <div className="flex items-center gap-2 px-2 py-2">
-        <button onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full hover:bg-graphite"><X className="h-5 w-5" /></button>
+        <button onClick={onClose} aria-label={tr("Close")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-graphite"><X className="h-5 w-5" /></button>
         <p className="line-clamp-1 flex-1 text-sm font-semibold">{meta.title}</p>
       </div>
       <div className="grid flex-1 place-items-center">
@@ -61,7 +63,7 @@ function OfflinePlayer({ meta, onClose }: { meta: DownloadMeta; onClose: () => v
           />
         )}
       </div>
-      <p className="px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2 text-xs text-fog">{meta.creatorName} · saved on this device</p>
+      <p className="px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2 text-xs text-fog">{meta.creatorName} {tr("· saved on this device")}</p>
     </div>
   );
 }
@@ -86,22 +88,22 @@ export function DownloadsView() {
     <div className="mx-auto max-w-[1100px] px-4 pb-10 pt-6 sm:px-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em]">Downloads</h1>
-          <p className="mt-2 text-fog">Videos saved inside Vivi2 on this device. They play without internet.</p>
+          <h1 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em]">{tr("Downloads")}</h1>
+          <p className="mt-2 text-fog">{tr("Videos saved inside Vivi2 on this device. They play without internet.")}</p>
         </div>
         {metas.length > 0 && <p className="text-sm text-fog">{metas.length} {metas.length === 1 ? "video" : "videos"} · {formatBytes(total)}</p>}
       </header>
 
       {!online && (
-        <p className="mb-5 flex items-center gap-2 rounded-xl border border-steel bg-charcoal px-4 py-3 text-sm"><WifiOff className="h-4 w-4 text-volt" />You&apos;re offline. Your downloads still play.</p>
+        <p className="mb-5 flex items-center gap-2 rounded-xl border border-steel bg-charcoal px-4 py-3 text-sm"><WifiOff className="h-4 w-4 text-volt" />{tr("You're offline. Your downloads still play.")}</p>
       )}
 
-      {[...active.keys()].length > 0 && <p className="mb-4 text-sm text-fog">{active.size} downloading…</p>}
+      {[...active.keys()].length > 0 && <p className="mb-4 text-sm text-fog">{active.size} {tr("downloading…")}</p>}
 
       {!loaded ? (
         <div className="space-y-4">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-24 w-full" />)}</div>
       ) : metas.length === 0 ? (
-        <EmptyState icon={ArrowDownToLine} title="No downloads yet" body="Open a video uploaded to Vivi2 and tap Download. It's saved here so you can watch it without internet." />
+        <EmptyState icon={ArrowDownToLine} title={tr("No downloads yet")} body={tr("Open a video uploaded to Vivi2 and tap Download. It's saved here so you can watch it without internet.")} />
       ) : (
         <ul className="space-y-4">
           {metas.map((m) => (
@@ -116,7 +118,7 @@ export function DownloadsView() {
               </button>
               <button
                 onClick={() => { if (confirm(`Remove "${m.title}" from this device?`)) removeDownload(m.id); }}
-                aria-label={`Remove ${m.title} from downloads`}
+                aria-label={tr("Remove {title} from downloads", { title: m.title })}
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-fog hover:bg-graphite hover:text-paper"
               >
                 <Trash2 className="h-[18px] w-[18px]" />

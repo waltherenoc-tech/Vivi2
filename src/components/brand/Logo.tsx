@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useId } from "react";
 import { cn } from "@/lib/format";
@@ -23,7 +24,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
-    <Link href="/" aria-label="Vivi2 home" className={cn("flex items-center gap-2 rounded-md", className)}>
+    <Link href="/" aria-label={tr("Vivi2 home")} className={cn("flex items-center gap-2 rounded-md", className)}>
       <LogoMark className="h-8 w-8" />
       {!compact && <span className="font-brand text-[22px] font-semibold leading-none tracking-[-0.03em] text-paper">vivi2</span>}
     </Link>

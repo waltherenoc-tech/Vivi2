@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { Bell, Crown, LayoutDashboard, LogOut, Menu, Plus, Search, Library, Upload, UserRound, Tv } from "lucide-react";
@@ -39,11 +41,11 @@ function useNotifications() {
     addContent({ creators: rows.flatMap((r) => (r.video?.channels ? [channelToCreator(r.video.channels)] : [])) });
     setRemote(
       rows.map((r) => {
-        const who = r.actor?.name ?? "Someone";
+        const who = r.actor?.name ?? tr("Someone");
         const text =
           r.kind === "upload" ? `${who} uploaded: ${r.video?.title ?? "a new video"}`
-          : r.kind === "subscriber" ? `${who} subscribed to your channel`
-          : r.kind === "reply" ? `${who} replied to your comment${r.video ? ` on "${r.video.title}"` : ""}`
+          : r.kind === "subscriber" ? tr("{who} subscribed to your channel", { who })
+          : r.kind === "reply" ? r.video ? tr("{who} replied to your comment on \u201c{title}\u201d", { who, title: r.video.title }) : tr("{who} replied to your comment", { who })
           : `New activity on "${r.video?.title ?? "your video"}"`;
         const thumb = r.video?.thumbnail_url ?? (r.video?.playback_id ? `https://image.mux.com/${r.video.playback_id}/thumbnail.webp?width=192` : undefined);
         return { id: r.id, text, href: r.video_id ? `/watch/${r.video_id}` : r.actor ? `/channel/${r.actor.handle}` : "/", createdAt: r.created_at, actorName: who, actorAvatar: r.actor?.avatar_url ?? undefined, thumb, unread: !r.read_at };
@@ -76,7 +78,7 @@ function Notifications() {
   const unread = items.filter((n) => n.unread).length;
   return (
     <Popover
-      label="Notifications"
+      label={tr("Notifications")}
       className="w-[min(92vw,380px)]"
       trigger={({ open, toggle }) => (
         <button onClick={toggle} aria-expanded={open} aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="relative grid h-10 w-10 place-items-center rounded-full text-paper hover:bg-graphite">
@@ -90,13 +92,13 @@ function Notifications() {
       {(close) => (
         <div>
           <div className="flex items-center justify-between border-b border-steel px-4 pb-2.5 pt-1.5">
-            <p className="font-semibold">Notifications</p>
+            <p className="font-semibold">{tr("Notifications")}</p>
             <button onClick={() => markRead(items.filter((n) => n.unread).map((n) => n.id))} disabled={!unread} className="rounded-md px-2 py-1 text-xs font-medium text-volt hover:bg-steel disabled:text-mist disabled:hover:bg-transparent">
-              Mark all as read
+              {tr("Mark all as read")}
             </button>
           </div>
           <ul className="thin-scrollbar max-h-[60vh] overflow-y-auto">
-            {items.length === 0 && <li className="px-4 py-8 text-center text-sm text-fog">You&apos;re all caught up. New uploads from channels you follow show up here.</li>}
+            {items.length === 0 && <li className="px-4 py-8 text-center text-sm text-fog">{tr("You're all caught up. New uploads from channels you follow show up here.")}</li>}
             {items.map((n) => (
               <li key={n.id}>
                 <Link href={n.href} onClick={() => { if (n.unread) markRead([n.id]); close(); }} className="flex gap-3 px-4 py-3 hover:bg-steel">
@@ -129,15 +131,15 @@ function Account() {
     return (
       <Link href="/sign-in" className="flex h-9 items-center gap-2 rounded-full border border-steel px-3 text-sm font-semibold text-paper hover:border-volt/60 hover:bg-graphite">
         <UserRound className="h-4 w-4 text-volt" />
-        <span className="hidden sm:inline">Sign in</span>
+        <span className="hidden sm:inline">{tr("Sign in")}</span>
       </Link>
     );
   return (
     <Popover
-      label="Account"
+      label={tr("Account")}
       className="w-64"
       trigger={({ open, toggle }) => (
-        <button onClick={toggle} aria-expanded={open} aria-label="Account menu" className="rounded-full p-0.5 hover:ring-2 hover:ring-steel">
+        <button onClick={toggle} aria-expanded={open} aria-label={tr("Account menu")} className="rounded-full p-0.5 hover:ring-2 hover:ring-steel">
           <Avatar name={user.name} src={user.avatarUrl} size={32} />
         </button>
       )}
@@ -149,17 +151,17 @@ function Account() {
             <div className="min-w-0">
               <p className="truncate font-semibold">{user.name}</p>
               <p className="truncate text-xs text-fog">@{user.handle}</p>
-              {premium.premium && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-volt px-2 py-px text-[11px] font-bold text-volt-ink"><Crown className="h-3 w-3" />Premium</p>}
-              {mode === "demo" && <p className="mt-1 text-[11px] text-volt">Demo profile on this device</p>}
+              {premium.premium && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-volt px-2 py-px text-[11px] font-bold text-volt-ink"><Crown className="h-3 w-3" />{tr("Premium")}</p>}
+              {mode === "demo" && <p className="mt-1 text-[11px] text-volt">{tr("Demo profile on this device")}</p>}
             </div>
           </div>
           <div className="py-1">
-            {mode === "supabase" && <MenuItem icon={Tv} href={`/channel/${user.handle}`} onClick={close}>Your channel</MenuItem>}
-            {mode === "supabase" && <MenuItem icon={LayoutDashboard} href="/studio" onClick={close}>Vivi2 Studio</MenuItem>}
-            {mode === "supabase" && <MenuItem icon={Crown} href="/premium" onClick={close}>{premium.premium ? "Your Premium" : "Get Premium"}</MenuItem>}
-            <MenuItem icon={Library} href="/library" onClick={close}>My Library</MenuItem>
-            <MenuItem icon={Upload} href="/upload" onClick={close}>Upload video</MenuItem>
-            <MenuItem icon={LogOut} onClick={async () => { close(); await signOut(); toast("Signed out"); }}>Sign out</MenuItem>
+            {mode === "supabase" && <MenuItem icon={Tv} href={`/channel/${user.handle}`} onClick={close}>{tr("Your channel")}</MenuItem>}
+            {mode === "supabase" && <MenuItem icon={LayoutDashboard} href="/studio" onClick={close}>{tr("Vivi2 Studio")}</MenuItem>}
+            {mode === "supabase" && <MenuItem icon={Crown} href="/premium" onClick={close}>{premium.premium ? tr("Your Premium") : tr("Get Premium")}</MenuItem>}
+            <MenuItem icon={Library} href="/library" onClick={close}>{tr("My Library")}</MenuItem>
+            <MenuItem icon={Upload} href="/upload" onClick={close}>{tr("Upload video")}</MenuItem>
+            <MenuItem icon={LogOut} onClick={async () => { close(); await signOut(); toast(tr("Signed out")); }}>{tr("Sign out")}</MenuItem>
           </div>
         </>
       )}
@@ -181,7 +183,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
 
       <div className={cn("flex min-w-0 flex-1 items-center gap-2", mobileSearch && "hidden md:flex")}>
         <div className="flex shrink-0 items-center gap-2 md:w-[220px] lg:w-[228px]">
-          <button onClick={onMenu} aria-label="Toggle navigation" className="hidden h-10 w-10 place-items-center rounded-full text-paper hover:bg-graphite md:grid">
+          <button onClick={onMenu} aria-label={tr("Toggle navigation")} className="hidden h-10 w-10 place-items-center rounded-full text-paper hover:bg-graphite md:grid">
             <Menu className="h-5 w-5" />
           </button>
           <Logo className="ml-1 md:ml-0" />
@@ -194,12 +196,12 @@ export function Header({ onMenu }: { onMenu: () => void }) {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <button onClick={() => setMobileSearch(true)} aria-label="Search" className="grid h-10 w-10 place-items-center rounded-full text-paper hover:bg-graphite md:hidden">
+          <button onClick={() => setMobileSearch(true)} aria-label={tr("Search")} className="grid h-10 w-10 place-items-center rounded-full text-paper hover:bg-graphite md:hidden">
             <Search className="h-5 w-5" />
           </button>
           <Link href="/upload" className="hidden h-9 items-center gap-1.5 rounded-full bg-graphite pl-2.5 pr-3.5 text-sm font-semibold text-paper hover:bg-steel sm:flex">
             <Plus className="h-5 w-5 text-volt" />
-            Create
+            {tr("Create")}
           </Link>
           <Notifications />
           <Account />

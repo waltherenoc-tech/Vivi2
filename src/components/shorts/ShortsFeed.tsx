@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -81,14 +83,14 @@ function ShortItem({ short, active, shared }: { short: Short; active: boolean; s
           )}
           <div className="absolute inset-x-0 top-0 flex justify-end gap-2 bg-gradient-to-b from-black/60 to-transparent p-3">
             {short.captions && (
-              <button onClick={() => shared.setCc(!shared.cc)} aria-pressed={shared.cc} aria-label="Captions" className={cn("grid h-9 w-9 place-items-center rounded-full bg-black/40", shared.cc && "text-volt")}>
+              <button onClick={() => shared.setCc(!shared.cc)} aria-pressed={shared.cc} aria-label={tr("Captions")} className={cn("grid h-9 w-9 place-items-center rounded-full bg-black/40", shared.cc && "text-volt")}>
                 <Captions className="h-5 w-5" />
               </button>
             )}
-            <button onClick={() => { const el = ref.current; if (!el) return; if (el.paused) el.play(); else el.pause(); setPaused(!el.paused ? false : true); }} aria-label={paused ? "Play" : "Pause"} className="grid h-9 w-9 place-items-center rounded-full bg-black/40">
+            <button onClick={() => { const el = ref.current; if (!el) return; if (el.paused) el.play(); else el.pause(); setPaused(!el.paused ? false : true); }} aria-label={paused ? tr("Play") : tr("Pause")} className="grid h-9 w-9 place-items-center rounded-full bg-black/40">
               {paused ? <Play className="h-4 w-4 fill-white" /> : <Pause className="h-4 w-4 fill-white" />}
             </button>
-            <button onClick={() => shared.setMuted(!shared.muted)} aria-label={shared.muted ? "Unmute" : "Mute"} className="grid h-9 w-9 place-items-center rounded-full bg-black/40">
+            <button onClick={() => shared.setMuted(!shared.muted)} aria-label={shared.muted ? tr("Unmute") : tr("Mute")} className="grid h-9 w-9 place-items-center rounded-full bg-black/40">
               {shared.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
           </div>
@@ -111,11 +113,11 @@ function ShortItem({ short, active, shared }: { short: Short; active: boolean; s
                 aria-pressed={following}
                 className={cn("h-7 rounded-full px-3 text-xs font-bold", following ? "bg-white/15 text-paper" : "bg-volt text-volt-ink")}
               >
-                {following ? "Following" : "Follow"}
+                {following ? tr("Following") : tr("Follow")}
               </button>
             </div>
             <p className="mt-2 text-[15px] leading-snug">{short.caption}</p>
-            <p className="mt-1 text-xs text-fog" suppressHydrationWarning>{formatCount(short.views)} views, {timeAgo(short.publishedAt)}</p>
+            <p className="mt-1 text-xs text-fog" suppressHydrationWarning>{formatCount(short.views)} {tr("views,")}{" "}{timeAgo(short.publishedAt)}</p>
           </div>
           <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/20"><div className="h-full bg-volt" style={{ width: `${progress * 100}%` }} /></div>
 
@@ -132,17 +134,17 @@ function ShortItem({ short, active, shared }: { short: Short; active: boolean; s
   function renderActions() {
     return (
       <>
-        <button className={action} aria-pressed={liked} aria-label="Like" onClick={() => lib.toggleLike(short.id)}>
+        <button className={action} aria-pressed={liked} aria-label={tr("Like")} onClick={() => lib.toggleLike(short.id)}>
           <span className={circle}><Heart className={cn("h-6 w-6", liked && "fill-volt text-volt")} /></span>
           {formatCount(short.likes + (liked ? 1 : 0))}
         </button>
-        <button className={action} aria-label="Comments" onClick={() => shared.openComments(short)}>
+        <button className={action} aria-label={tr("Comments")} onClick={() => shared.openComments(short)}>
           <span className={circle}><MessageCircle className="h-6 w-6" /></span>
           {formatCount(short.commentCount)}
         </button>
-        <button className={action} aria-label="Share" onClick={async () => { const r = await shareLink(`/shorts?id=${short.id}`, short.caption); if (r === "copied") toast("Link copied"); }}>
+        <button className={action} aria-label={tr("Share")} onClick={async () => { const r = await shareLink(`/shorts?id=${short.id}`, short.caption); if (r === "copied") toast(tr("Link copied")); }}>
           <span className={circle}><Share2 className="h-6 w-6" /></span>
-          Share
+          {tr("Share")}
         </button>
         <Link href={`/channel/${creator.handle}`} aria-label={`${creator.name} channel`} className="mx-auto mt-1 rounded-lg">
           <Avatar name={creator.name} src={creator.avatarUrl || undefined} size={40} className="rounded-lg" />
@@ -190,7 +192,7 @@ export function ShortsFeed() {
   });
 
   if (!shorts.length)
-    return <EmptyState icon={Zap} title="No Shorts yet" body="Upload a vertical video under a minute and mark it as a Short to post it here." />;
+    return <EmptyState icon={Zap} title={tr("No Shorts yet")} body={tr("Upload a vertical video under a minute and mark it as a Short to post it here.")} />;
 
   const shared: Shared = { muted, setMuted, cc, setCc, openComments: setCommentsFor };
   const comments = commentsFor ? catalog.shortComments(commentsFor.id) : [];
@@ -202,16 +204,16 @@ export function ShortsFeed() {
       </div>
 
       <div className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col gap-3 lg:flex">
-        <button onClick={() => step(-1)} aria-label="Previous short" className="grid h-12 w-12 place-items-center rounded-full bg-graphite hover:bg-steel"><ChevronUp className="h-6 w-6" /></button>
-        <button onClick={() => step(1)} aria-label="Next short" className="grid h-12 w-12 place-items-center rounded-full bg-graphite hover:bg-steel"><ChevronDown className="h-6 w-6" /></button>
+        <button onClick={() => step(-1)} aria-label={tr("Previous short")} className="grid h-12 w-12 place-items-center rounded-full bg-graphite hover:bg-steel"><ChevronUp className="h-6 w-6" /></button>
+        <button onClick={() => step(1)} aria-label={tr("Next short")} className="grid h-12 w-12 place-items-center rounded-full bg-graphite hover:bg-steel"><ChevronDown className="h-6 w-6" /></button>
       </div>
 
       {commentsFor && (
         <div className="fixed inset-0 z-[60] flex animate-fade-in items-end justify-center bg-black/60 md:items-center" onClick={() => setCommentsFor(null)}>
-          <div role="dialog" aria-label="Comments" onClick={(e) => e.stopPropagation()} className="max-h-[70dvh] w-full animate-pop overflow-hidden rounded-t-2xl border border-steel bg-charcoal md:max-w-md md:rounded-2xl">
+          <div role="dialog" aria-label={tr("Comments")} onClick={(e) => e.stopPropagation()} className="max-h-[70dvh] w-full animate-pop overflow-hidden rounded-t-2xl border border-steel bg-charcoal md:max-w-md md:rounded-2xl">
             <div className="flex items-center justify-between border-b border-steel px-4 py-3">
-              <p className="font-semibold">{formatCount(commentsFor.commentCount)} comments</p>
-              <button onClick={() => setCommentsFor(null)} aria-label="Close comments" className="rounded-full p-1.5 hover:bg-graphite"><X className="h-5 w-5" /></button>
+              <p className="font-semibold">{formatCount(commentsFor.commentCount)} {tr("comments")}</p>
+              <button onClick={() => setCommentsFor(null)} aria-label={tr("Close comments")} className="rounded-full p-1.5 hover:bg-graphite"><X className="h-5 w-5" /></button>
             </div>
             <ul className="thin-scrollbar max-h-[56dvh] space-y-5 overflow-y-auto p-4">
               {comments.map((c) => (

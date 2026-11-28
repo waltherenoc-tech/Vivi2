@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Loader2, SearchX } from "lucide-react";
@@ -33,17 +35,17 @@ export function RemoteWatch({ id }: { id: string }) {
       </div>
     );
   if (state === "missing")
-    return <EmptyState icon={SearchX} title="This video isn't available" body="It may be private, still processing, or removed." action={<Link href="/" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">Back to Home</Link>} />;
+    return <EmptyState icon={SearchX} title={tr("This video isn't available")} body={tr("It may be private, still processing, or removed.")} action={<Link href="/" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Back to Home")}</Link>} />;
   if (state.status !== "ready")
     return (
       <EmptyState
         icon={Loader2}
-        title={state.status === "errored" ? "Processing failed" : "Still processing"}
-        body={state.status === "errored" ? "The video host couldn't process this file. Delete it in Vivi2 Studio and upload it again." : "This video is being encoded for every screen size. Refresh in a minute or two."}
-        action={<Link href="/studio" className="inline-flex h-10 items-center rounded-full border border-steel px-5 text-sm font-semibold hover:bg-graphite">Open Vivi2 Studio</Link>}
+        title={state.status === "errored" ? tr("Processing failed") : tr("Still processing")}
+        body={state.status === "errored" ? tr("The video host couldn't process this file. Delete it in Vivi2 Studio and upload it again.") : tr("This video is being encoded for every screen size. Refresh in a minute or two.")}
+        action={<Link href="/studio" className="inline-flex h-10 items-center rounded-full border border-steel px-5 text-sm font-semibold hover:bg-graphite">{tr("Open Vivi2 Studio")}</Link>}
       />
     );
   const video = catalog.getVideo(id) ?? shortAsVideo(id);
-  if (!video) return <EmptyState icon={SearchX} title="This video isn't available" body="It may be private or removed." />;
+  if (!video) return <EmptyState icon={SearchX} title={tr("This video isn't available")} body={tr("It may be private or removed.")} />;
   return <WatchView key={id} video={video} />;
 }

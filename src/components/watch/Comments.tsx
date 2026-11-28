@@ -1,5 +1,7 @@
 "use client";
 
+
+import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isReal } from "@/lib/data/registry";
@@ -22,8 +24,8 @@ function Composer({ placeholder, onSubmit, onCancel, autoFocus }: { placeholder:
   if (!user)
     return (
       <div className="flex items-center gap-3 rounded-xl border border-steel bg-charcoal px-4 py-3 text-sm text-fog">
-        <span className="flex-1">Sign in to join the conversation.</span>
-        <Link href="/sign-in" className="rounded-full bg-paper px-4 py-1.5 font-semibold text-ink">Sign in</Link>
+        <span className="flex-1">{tr("Sign in to join the conversation.")}</span>
+        <Link href="/sign-in" className="rounded-full bg-paper px-4 py-1.5 font-semibold text-ink">{tr("Sign in")}</Link>
       </div>
     );
   const t = text.trim();
@@ -53,8 +55,8 @@ function Composer({ placeholder, onSubmit, onCancel, autoFocus }: { placeholder:
         {focused && (
           <div className="mt-2 flex items-center justify-end gap-2">
             <span className="mr-auto text-xs text-mist">{text.length}/{MAX}</span>
-            <Button type="button" variant="ghost" size="sm" onClick={() => { setText(""); setFocused(false); onCancel?.(); }}>Cancel</Button>
-            <Button type="submit" variant="primary" size="sm" disabled={!t}>Comment</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => { setText(""); setFocused(false); onCancel?.(); }}>{tr("Cancel")}</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={!t}>{tr("Comment")}</Button>
           </div>
         )}
       </div>
@@ -73,11 +75,11 @@ function Body({ c, onReply }: { c: Comment | Reply; onReply?: () => void }) {
       </p>
       <p className="mt-1 whitespace-pre-wrap break-words text-[14px] leading-relaxed">{c.body}</p>
       <div className="mt-1 flex items-center gap-1 text-xs text-fog">
-        <button onClick={() => toggleCommentLike(c.id)} aria-pressed={liked} aria-label="Like comment" className="flex items-center gap-1.5 rounded-full px-2 py-1.5 hover:bg-graphite">
+        <button onClick={() => toggleCommentLike(c.id)} aria-pressed={liked} aria-label={tr("Like comment")} className="flex items-center gap-1.5 rounded-full px-2 py-1.5 hover:bg-graphite">
           <ThumbsUp className={cn("h-4 w-4", liked && "fill-volt text-volt")} />
           {formatCount(c.likes + (liked ? 1 : 0)) || ""}
         </button>
-        {onReply && <button onClick={onReply} className="rounded-full px-3 py-1.5 font-semibold hover:bg-graphite">Reply</button>}
+        {onReply && <button onClick={onReply} className="rounded-full px-3 py-1.5 font-semibold hover:bg-graphite">{tr("Reply")}</button>}
       </div>
     </div>
   );
@@ -93,7 +95,7 @@ function Thread({ comment, onAddReply }: { comment: Comment; onAddReply: (body: 
         <Body c={comment} onReply={() => setReplying(true)} />
         {replying && (
           <div className="mt-2">
-            <Composer placeholder="Add a reply" autoFocus onCancel={() => setReplying(false)} onSubmit={(t) => { onAddReply(t); setReplying(false); setOpen(true); }} />
+            <Composer placeholder={tr("Add a reply")} autoFocus onCancel={() => setReplying(false)} onSubmit={(t) => { onAddReply(t); setReplying(false); setOpen(true); }} />
           </div>
         )}
         {comment.replies.length > 0 && (
@@ -154,7 +156,7 @@ export function Comments({ initial, total, videoId, ownerId }: { initial: Commen
     if (sb) {
       const { data, error } = await sb.from("comments").insert({ video_id: videoId, user_id: user.id, body, parent_id: parentId ?? null }).select("id, created_at").single();
       if (error || !data) {
-        toast("Couldn't post your comment. Try again.", { tone: "error" });
+        toast(tr("Couldn't post your comment. Try again."), { tone: "error" });
         return null;
       }
       return { id: data.id as string, createdAt: data.created_at as string };
@@ -166,22 +168,22 @@ export function Comments({ initial, total, videoId, ownerId }: { initial: Commen
   const me = user ? { author: user.name, authorHandle: user.handle } : null;
 
   return (
-    <section aria-label="Comments" className="mt-6">
+    <section aria-label={tr("Comments")} className="mt-6">
       <div className="mb-5 flex items-center gap-6">
-        <h2 className="font-display text-xl font-bold">{formatCount(sb ? items.reduce((n, c) => n + 1 + c.replies.length, 0) : total + items.length - initial.length)} comments</h2>
+        <h2 className="font-display text-xl font-bold">{formatCount(sb ? items.reduce((n, c) => n + 1 + c.replies.length, 0) : total + items.length - initial.length)} {tr("comments")}</h2>
         <button onClick={() => setSort((s) => (s === "top" ? "newest" : "top"))} className="flex items-center gap-2 rounded-full px-2 py-1 text-sm font-semibold hover:bg-graphite">
-          <ListFilter className="h-4 w-4" /> {sort === "top" ? "Top comments" : "Newest first"}
+          <ListFilter className="h-4 w-4" /> {sort === "top" ? tr("Top comments") : tr("Newest first")}
         </button>
       </div>
       <Composer
-        placeholder="Add a comment"
+        placeholder={tr("Add a comment")}
         onSubmit={async (body) => {
           if (!me) return;
           const saved = await post(body);
           if (!saved) return;
           setItems((xs) => [{ id: saved.id, videoId, body, likes: 0, createdAt: saved.createdAt, replies: [], ...me }, ...xs]);
           setSort("newest");
-          toast(sb ? "Comment posted" : "Comment posted on this device");
+          toast(sb ? tr("Comment posted") : tr("Comment posted on this device"));
         }}
       />
       <ul className="mt-7 space-y-6">
