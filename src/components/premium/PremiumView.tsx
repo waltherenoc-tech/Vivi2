@@ -96,7 +96,7 @@ export function PremiumView() {
   return (
     <div className="mx-auto grid max-w-[1080px] gap-x-10 gap-y-8 px-4 pb-14 pt-8 sm:px-6 md:grid-cols-[1fr_380px] md:items-start md:pt-14">
       <section className="order-1 md:order-none md:col-start-1 md:row-start-1">
-        <p className="font-display text-[15px] font-bold text-volt">Vivi2 Premium</p>
+        <p className="font-display text-[15px] font-bold"><span className="text-lens">Vivi2 Premium</span></p>
         <h1 className="mt-2 font-display text-[clamp(38px,7vw,64px)] font-extrabold leading-[0.95] tracking-[-0.045em]">
           Keep watching when the signal drops.
         </h1>
@@ -143,7 +143,7 @@ export function PremiumView() {
                   className={cn("h-10 rounded-full text-sm font-semibold transition-colors", plan === k ? "bg-paper text-ink" : "text-fog hover:text-paper")}
                 >
                   {k === "monthly" ? "Monthly" : "Yearly"}
-                  {k === "yearly" && <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[11px] font-bold", plan === k ? "bg-volt text-volt-ink" : "bg-graphite text-volt")}>Save $11.89</span>}
+                  {k === "yearly" && <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[11px] font-bold", "bg-lens text-white")}>Save $11.89</span>}
                 </button>
               ))}
             </div>

@@ -2,16 +2,16 @@ import Link from "next/link";
 import { useId } from "react";
 import { cn } from "@/lib/format";
 
-/** Vivi2 mark: a camera lens that doubles as an eye, ringed in the amber → rose → violet gradient. */
+/** Vivi2 mark: a camera lens that doubles as an eye, ringed in the purple → magenta → orange gradient. */
 export function LogoMark({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={cn("shrink-0", className)}>
       <defs>
         <linearGradient id={`lens-${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffb800" />
-          <stop offset=".5" stopColor="#ff3d77" />
-          <stop offset="1" stopColor="#6a3dff" />
+          <stop offset="0" stopColor="#7b2cff" />
+          <stop offset=".55" stopColor="#ff1f8f" />
+          <stop offset="1" stopColor="#ff7a1a" />
         </linearGradient>
       </defs>
       <circle cx="32" cy="32" r="26" fill="none" stroke={`url(#lens-${id})`} strokeWidth="9" />

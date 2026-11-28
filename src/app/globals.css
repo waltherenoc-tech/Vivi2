@@ -4,18 +4,19 @@
 
 /* Vivi2 design tokens. Light by default; `.theme-dark` re-scopes them over video. */
 @theme {
-  --color-ink: #f3f4f7;          /* app background (cool porcelain) */
+  --color-ink: #fafafa;          /* app background (white) */
   --color-charcoal: #ffffff;     /* panels, cards */
-  --color-graphite: #eceef3;     /* chips, secondary buttons */
-  --color-steel: #dfe2ea;        /* borders, hover */
-  --color-fog: #5b5f70;          /* secondary text */
-  --color-mist: #8b8fa0;         /* tertiary text */
-  --color-paper: #11121a;        /* primary text */
-  --color-volt: #6a3dff;         /* signature violet (from the lens ring) */
-  --color-volt-dim: #5229e0;
-  --color-volt-ink: #ffffff;     /* text on violet */
-  --color-amber: #ffb800;        /* lens gradient start */
-  --color-rose: #ff3d77;         /* lens gradient middle */
+  --color-graphite: #f0f0f0;     /* chips, secondary buttons */
+  --color-steel: #e3e3e3;        /* borders, hover */
+  --color-fog: #5c5c5c;          /* secondary text */
+  --color-mist: #8a8a8a;         /* tertiary text */
+  --color-paper: #0a0a0a;        /* primary text (black) */
+  --color-volt: #0a0a0a;         /* primary actions: black */
+  --color-volt-dim: #262626;
+  --color-volt-ink: #ffffff;     /* text on black */
+  --color-purple: #7b2cff;       /* lens gradient */
+  --color-magenta: #ff1f8f;
+  --color-orange: #ff7a1a;
   --color-danger: #e5484d;
 
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
@@ -58,6 +59,9 @@
   --color-fog: #b4b4c0;
   --color-mist: #80808e;
   --color-paper: #ffffff;
+  --color-volt: #ffffff;
+  --color-volt-dim: #e5e5e5;
+  --color-volt-ink: #0a0a0a;
   color: var(--color-paper);
 }
 
@@ -75,9 +79,10 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .font-display { font-family: var(--font-display); }
 .font-brand { font-family: var(--font-brand); }
 
-/* The lens gradient: amber → rose → violet. */
-.bg-lens { background: linear-gradient(135deg, var(--color-amber), var(--color-rose) 50%, var(--color-volt)); }
-.bg-lens-soft { background: linear-gradient(135deg, var(--color-rose), var(--color-volt)); }
+/* The lens gradient: purple → magenta → orange. */
+.bg-lens { background: linear-gradient(135deg, var(--color-purple), var(--color-magenta) 55%, var(--color-orange)); }
+.bg-lens-soft { background: linear-gradient(120deg, var(--color-purple), var(--color-magenta) 60%, var(--color-orange)); }
+.text-lens { background: linear-gradient(100deg, var(--color-purple), var(--color-magenta) 55%, var(--color-orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
