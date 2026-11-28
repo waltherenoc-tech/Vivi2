@@ -27,6 +27,7 @@ function rateLimited(userId: string) {
 
 interface Body {
   title?: unknown;
+  membersOnly?: unknown;
   description?: unknown;
   category?: unknown;
   tags?: unknown;
@@ -82,6 +83,7 @@ export async function POST(req: Request) {
       visibility: body.draft ? "private" : visibility,
       made_for_kids: Boolean(body.madeForKids),
       is_short: Boolean(body.isShort),
+      members_only: Boolean(body.membersOnly),
       status: "uploading",
       provider: provider.name,
     })

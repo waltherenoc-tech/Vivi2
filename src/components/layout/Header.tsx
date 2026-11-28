@@ -44,10 +44,12 @@ function useNotifications() {
       rows.map((r) => {
         const who = r.actor?.name ?? tr("Someone");
         const text =
-          r.kind === "upload" ? `${who} uploaded: ${r.video?.title ?? "a new video"}`
+          r.kind === "upload" ? tr("{who} uploaded: {title}", { who, title: r.video?.title ?? tr("a new video") })
+          : r.kind === "tip" ? tr("{who} sent you a tip", { who })
+          : r.kind === "member" ? tr("{who} joined your membership", { who })
           : r.kind === "subscriber" ? tr("{who} subscribed to your channel", { who })
           : r.kind === "reply" ? r.video ? tr("{who} replied to your comment on \u201c{title}\u201d", { who, title: r.video.title }) : tr("{who} replied to your comment", { who })
-          : `New activity on "${r.video?.title ?? "your video"}"`;
+          : tr("New activity on \u201c{title}\u201d", { title: r.video?.title ?? tr("your video") });
         const thumb = r.video?.thumbnail_url ?? (r.video?.playback_id ? `https://image.mux.com/${r.video.playback_id}/thumbnail.webp?width=192` : undefined);
         return { id: r.id, text, href: r.video_id ? `/watch/${r.video_id}` : r.actor ? `/channel/${r.actor.handle}` : "/", createdAt: r.created_at, actorName: who, actorAvatar: r.actor?.avatar_url ?? undefined, thumb, unread: !r.read_at };
       }),

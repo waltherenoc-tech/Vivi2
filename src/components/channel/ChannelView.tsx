@@ -18,6 +18,8 @@ import { useToast } from "../ui/Toast";
 import { VerifiedBadge } from "../ui/VerifiedBadge";
 import { VideoCard, VideoGrid } from "../video/VideoCard";
 import { SubscribeButton } from "./SubscribeButton";
+import { SupportButtons } from "../money/SupportButtons";
+import { MembersShelf } from "../money/MembersShelf";
 
 const TABS = ["Videos", "Shorts", "Playlists", "About"] as const;
 type Tab = (typeof TABS)[number];
@@ -63,6 +65,7 @@ export function ChannelView({ creator }: { creator: Creator }) {
           <p className="line-clamp-2 text-sm leading-relaxed text-fog">{creator.description}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <SubscribeButton creatorId={creator.id} creatorName={creator.name} />
+            <SupportButtons channelId={creator.id} channelName={creator.name} />
             <button onClick={async () => { const r = await shareLink(`/channel/${creator.handle}`, creator.name); if (r === "copied") toast(tr("Channel link copied")); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-steel px-4 text-sm font-semibold hover:bg-graphite">
               <Share2 className="h-4 w-4" /> {tr("Share")}
             </button>
@@ -80,12 +83,13 @@ export function ChannelView({ creator }: { creator: Creator }) {
       </div>
 
       <div className="py-6">
+        {tab === "Videos" && <MembersShelf channelId={creator.id} channelName={creator.name} />}
         {tab === "Videos" && (
           vids.length ? (
             <>
               <div className="mb-5 flex gap-2">
                 {(["latest", "popular", "oldest"] as const).map((s) => (
-                  <button key={s} onClick={() => setSort(s)} aria-pressed={sort === s} className={cn("h-8 rounded-lg px-3 text-sm font-medium capitalize", sort === s ? "bg-paper text-ink" : "bg-graphite hover:bg-steel")}>{s}</button>
+                  <button key={s} onClick={() => setSort(s)} aria-pressed={sort === s} className={cn("h-8 rounded-lg px-3 text-sm font-medium capitalize", sort === s ? "bg-paper text-ink" : "bg-graphite hover:bg-steel")}>{tr(s === "latest" ? "Latest" : s === "popular" ? "Popular" : "Oldest")}</button>
                 ))}
               </div>
               <VideoGrid>{sorted.map((v) => <VideoCard key={v.id} video={v} />)}</VideoGrid>

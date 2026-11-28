@@ -2,6 +2,7 @@
 
 
 import { tr } from "@/lib/i18n";
+import { useMembershipOn } from "@/lib/useMembershipOn";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, CloudUpload, Film, ImagePlus, Info, Loader2, X } from "lucide-react";
@@ -47,6 +48,8 @@ export function UploadForm() {
   const [visibility, setVisibility] = useState<Visibility>("public");
   const [madeForKids, setMadeForKids] = useState<boolean | null>(null);
   const [isShort, setIsShort] = useState(false);
+  const [membersOnly, setMembersOnly] = useState(false);
+  const canMembersOnly = useMembershipOn();
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>({ stage: "idle" });
   const [dragging, setDragging] = useState(false);
@@ -109,7 +112,7 @@ export function UploadForm() {
     try {
       const res = await authedFetch("/api/uploads", {
         method: "POST",
-        body: JSON.stringify({ title: title.trim(), description, category, tags, visibility, madeForKids, isShort, draft: intent === "draft" }),
+        body: JSON.stringify({ title: title.trim(), description, category, tags, visibility, madeForKids, isShort, membersOnly: canMembersOnly && membersOnly, draft: intent === "draft" }),
       });
       if (res.status === 401) throw new Error(tr("Your session expired. Sign in again, then retry."));
       if (res.status === 429) throw new Error(tr("You've started a lot of uploads in the last hour. Try again later."));
@@ -283,6 +286,15 @@ export function UploadForm() {
               <span className="text-xs text-fog">{tr("Vertical video, under 60 seconds. It appears in the Shorts feed.")}</span>
             </span>
           </label>
+          {canMembersOnly && (
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-steel p-3 text-sm hover:border-fog">
+              <input type="checkbox" checked={membersOnly} onChange={(e) => setMembersOnly(e.target.checked)} className="mt-0.5 accent-[var(--color-volt)]" />
+              <span>
+                <span className="block font-medium">{tr("Members only")}</span>
+                <span className="text-xs text-fog">{tr("Only your paying members can watch it. Everyone else sees a locked preview.")}</span>
+              </span>
+            </label>
+          )}
         </div>
 
         {/* Side column */}

@@ -10,6 +10,9 @@ export const PLANS = {
 } as const;
 export type PlanKey = keyof typeof PLANS;
 
+/** Share of creator memberships and tips that Vivi2 keeps. */
+export const PLATFORM_FEE_PERCENT = Number(process.env.PLATFORM_FEE_PERCENT ?? 15);
+
 const API = "https://api.stripe.com/v1";
 
 export function isStripeConfigured() {

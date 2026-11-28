@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, Flag, ListPlus, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
 import { ReportDialog } from "../moderation/ReportDialog";
+import { SupportButtons } from "../money/SupportButtons";
 import type { Video } from "@/lib/types";
 import { catalog } from "@/lib/services/catalog";
 import { isReal } from "@/lib/data/registry";
@@ -100,6 +101,7 @@ export function WatchView({ video }: { video: Video }) {
                 <ListPlus className="h-[18px] w-[18px]" /> {tr("Save")}
               </button>
               {isReal(video.id) && video.playback.provider === "mux" && <DownloadButton video={video} creatorName={creator.name} />}
+              {isReal(video.id) && <SupportButtons channelId={creator.id} channelName={creator.name} videoId={video.id} size="sm" />}
               {isReal(video.id) && (
                 <button className={pill} onClick={() => setReportOpen(true)} aria-label={tr("Report video")}>
                   <Flag className="h-[18px] w-[18px]" /> {tr("Report")}
