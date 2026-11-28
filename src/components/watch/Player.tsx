@@ -3,14 +3,19 @@
 
 import { tr } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Airplay, Cast, Check, Loader2, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, Settings, Tv, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Airplay, Captions, Cast, Check, Headphones, Loader2, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, Settings, Tv, Volume1, Volume2, VolumeX } from "lucide-react";
 import type { PlaybackSource } from "@/lib/streaming/playback";
 import { cn, formatDuration } from "@/lib/format";
 import { shouldUseNativeHls } from "@/lib/streaming/attach";
 import { castVideo, stopCasting, useCast } from "@/lib/streaming/cast";
+import { currentLang } from "@/lib/i18n";
+import { AudioMode } from "./AudioMode";
 
 type HlsLike = {
   levels: { height: number }[];
+  subtitleTracks?: { lang?: string }[];
+  subtitleTrack?: number;
+  subtitleDisplay?: boolean;
   currentLevel: number;
   loadSource(url: string): void;
   attachMedia(el: HTMLMediaElement): void;
@@ -33,13 +38,13 @@ const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
  * browser lacks native support) and progressive MP4. Custom controls with keyboard
  * shortcuts: Space/K play, J/L or arrows seek, M mute, F fullscreen, I picture-in-picture.
  */
-type PlayerProps = { source: PlaybackSource; poster: string; title: string; onProgress?: (sec: number) => void; autoPlay?: boolean };
+type PlayerProps = { source: PlaybackSource; poster: string; title: string; onProgress?: (sec: number) => void; autoPlay?: boolean; live?: boolean };
 
 export function Player(props: PlayerProps) {
   return <NativePlayer {...props} />;
 }
 
-function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: PlayerProps) {
+function NativePlayer({ source, poster, title, onProgress, autoPlay = true, live = false }: PlayerProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const hls = useRef<HlsLike | null>(null);
@@ -52,6 +57,9 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [ccAvailable, setCcAvailable] = useState(false);
+  const [ccOn, setCcOn] = useState(false);
+  const [audioAt, setAudioAt] = useState<number | null>(null);
   const [waiting, setWaiting] = useState(true);
   const [error, setError] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -87,6 +95,7 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
           setLevels(h.levels.map((l) => l.height));
           if (autoPlay) el.play().catch(() => {});
         });
+        h.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => setCcAvailable((h.subtitleTracks?.length ?? 0) > 0));
         h.on(Hls.Events.ERROR, (_e, data) => {
           if ((data as { fatal?: boolean })?.fatal) setError(true);
         });
@@ -105,6 +114,36 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
       el.load();
     };
   }, [source.url, source.kind, autoPlay, attempt]);
+
+  // Captions (Mux auto-generated subtitles arrive as HLS subtitle tracks).
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    const tracks = el.textTracks;
+    const check = () => {
+      if (Array.from(tracks).some((t) => t.kind === "subtitles" || t.kind === "captions")) setCcAvailable(true);
+    };
+    check();
+    tracks.addEventListener("addtrack", check);
+    return () => tracks.removeEventListener("addtrack", check);
+  }, [source.url]);
+
+  const toggleCaptions = useCallback(() => {
+    const el = video.current;
+    const on = !ccOn;
+    const h = hls.current;
+    if (h && h.subtitleTracks?.length) {
+      const pref = h.subtitleTracks.findIndex((t) => t.lang?.startsWith(currentLang()));
+      h.subtitleDisplay = on;
+      h.subtitleTrack = on ? Math.max(0, pref) : -1;
+    }
+    if (el) {
+      const subs = Array.from(el.textTracks).filter((t) => t.kind === "subtitles" || t.kind === "captions");
+      const pick = Math.max(0, subs.findIndex((t) => t.language?.startsWith(currentLang())));
+      subs.forEach((t, i) => (t.mode = on && i === pick ? "showing" : "disabled"));
+    }
+    setCcOn(on);
+  }, [ccOn]);
 
   // AirPlay (Safari on Mac, iPhone, iPad) and Remote Playback / Chromecast (Chrome, Android).
   useEffect(() => {
@@ -273,6 +312,16 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
         onError={() => source.kind === "mp4" && setError(true)}
       />
 
+      {audioAt !== null && (
+        <AudioMode
+          source={source}
+          title={title}
+          poster={poster}
+          startAt={audioAt}
+          onExit={(at) => { setAudioAt(null); const el = video.current; if (el) { if (!live) el.currentTime = at; el.play().catch(() => {}); } }}
+        />
+      )}
+
       {(onTv || gcast.connected) && (
         <div className={cn("absolute inset-0 grid place-items-center text-center", gcast.connected ? "z-20 bg-black" : "pointer-events-none bg-black/80")}>
           <div>
@@ -317,7 +366,7 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
       {/* Controls */}
       <div className={cn("absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2 pt-12 transition-opacity duration-200", visible ? "opacity-100" : "pointer-events-none opacity-0")}>
         {/* Progress */}
-        <div
+        {!live && (<div
           className="group/progress relative h-4 cursor-pointer"
           onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHoverPct(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))); }}
           onPointerLeave={() => setHoverPct(null)}
@@ -341,7 +390,7 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
             onChange={(e) => { if (video.current) video.current.currentTime = Number(e.target.value); }}
             className="range absolute inset-0 h-full w-full opacity-0"
           />
-        </div>
+        </div>)}
 
         <div className="mt-1 flex items-center gap-1 text-paper">
           <button onClick={togglePlay} aria-label={playing ? tr("Pause (k)") : tr("Play (k)")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10">
@@ -363,9 +412,19 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
               style={{ background: `linear-gradient(to right, var(--color-paper) ${(muted ? 0 : volume) * 100}%, rgba(255,255,255,.25) 0)` }}
             />
           </div>
-          <span className="ml-2 text-[13px] tabular-nums text-paper/90">
-            {formatDuration(time)} <span className="text-fog">/ {formatDuration(duration)}</span>
-          </span>
+          {live ? (
+            <button
+              onClick={() => { const el = video.current; if (el && el.seekable.length) { el.currentTime = el.seekable.end(el.seekable.length - 1) - 1; el.play().catch(() => {}); } }}
+              title={tr("Go to live")}
+              className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-lens px-2.5 py-1 text-[11px] font-bold uppercase text-white"
+            >
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />{tr("Live")}
+            </button>
+          ) : (
+            <span className="ml-2 text-[13px] tabular-nums text-paper/90">
+              {formatDuration(time)} <span className="text-fog">/ {formatDuration(duration)}</span>
+            </span>
+          )}
 
           <div className="ml-auto flex items-center gap-1">
             <div className="relative">
@@ -401,6 +460,14 @@ function NativePlayer({ source, poster, title, onProgress, autoPlay = true }: Pl
                 </div>
               )}
             </div>
+            {ccAvailable && (
+              <button onClick={toggleCaptions} aria-pressed={ccOn} aria-label={tr("Captions")} title={tr("Captions")} className={cn("grid h-10 w-10 place-items-center rounded-full hover:bg-white/10", ccOn && "text-volt")}>
+                <Captions className="h-5 w-5" />
+              </button>
+            )}
+            <button onClick={() => { const el = video.current; el?.pause(); setAudioAt(live ? -1 : el?.currentTime ?? 0); }} aria-label={tr("Audio mode")} title={tr("Audio mode")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10">
+              <Headphones className="h-5 w-5" />
+            </button>
             {airplayAvailable && (
               <button onClick={showAirplayPicker} aria-label={tr("AirPlay")} title={tr("AirPlay")} className={cn("grid h-10 w-10 place-items-center rounded-full hover:bg-white/10", onTv && "text-volt")}>
                 <Airplay className="h-5 w-5" />

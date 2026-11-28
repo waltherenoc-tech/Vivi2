@@ -28,6 +28,7 @@ function rateLimited(userId: string) {
 interface Body {
   title?: unknown;
   membersOnly?: unknown;
+  captions?: unknown;
   description?: unknown;
   category?: unknown;
   tags?: unknown;
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
 
   try {
     const origin = req.headers.get("origin") ?? new URL(req.url).origin;
-    const upload = await provider.createDirectUpload({ corsOrigin: origin, passthrough: video.id });
+    const upload = await provider.createDirectUpload({ corsOrigin: origin, passthrough: video.id, captions: body.captions === "en" || body.captions === "es" ? body.captions : null });
     await admin.from("videos").update({ provider_upload_id: upload.uploadId }).eq("id", video.id);
     return NextResponse.json({ videoId: video.id, uploadUrl: upload.uploadUrl }, { status: 201 });
   } catch {

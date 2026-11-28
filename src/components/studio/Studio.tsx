@@ -2,11 +2,12 @@
 
 
 import { tr } from "@/lib/i18n";
+import { LivePanel } from "../live/LivePanel";
 import { EarningsPanel } from "../money/EarningsPanel";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, Eye, Film, Loader2, MessageSquare, Pencil, RefreshCw, Settings, ThumbsUp, Trash2, Upload, Users, Wallet } from "lucide-react";
+import { BarChart3, Eye, Film, Loader2, MessageSquare, Pencil, RefreshCw, Settings, ThumbsUp, Trash2, Upload, Users, Wallet, Radio } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { useSession } from "@/lib/store/session";
 import { authedFetch, thumbFor, type ChannelRow, type VideoRow } from "@/lib/services/remote";
@@ -20,7 +21,7 @@ import { EmptyState } from "../ui/EmptyState";
 import { Skeleton } from "../ui/Skeleton";
 import { useToast } from "../ui/Toast";
 
-type Tab = "overview" | "content" | "earnings" | "settings";
+type Tab = "overview" | "content" | "live" | "earnings" | "settings";
 const field = "w-full rounded-xl border border-steel bg-ink px-3.5 text-[15px] placeholder:text-mist focus:border-volt/70 focus:outline-none";
 
 const STATUS: Record<VideoRow["status"], { label: string; cls: string }> = {
@@ -35,7 +36,7 @@ export function Studio() {
   const { user, mode, ready } = useSession();
   const toast = useToast();
   const sb = mode === "supabase" ? getSupabase() : null;
-  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "earnings" ? "earnings" : "overview"));
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && (["earnings", "live"] as const).find((t) => t === new URLSearchParams(window.location.search).get("tab")) || "overview"));
   const [channel, setChannel] = useState<ChannelRow | null>(null);
   const [videos, setVideos] = useState<VideoRow[] | null>(null);
   const [daily, setDaily] = useState<{ day: string; views: number; watch_sec: number }[]>([]);
@@ -108,7 +109,7 @@ export function Studio() {
     toast(tr("Video deleted"));
   }
 
-  const tabs: [Tab, string, typeof BarChart3][] = [["overview", tr("Overview"), BarChart3], ["content", tr("Content"), Film], ["earnings", tr("Earnings"), Wallet], ["settings", tr("Customization"), Settings]];
+  const tabs: [Tab, string, typeof BarChart3][] = [["overview", tr("Overview"), BarChart3], ["content", tr("Content"), Film], ["live", tr("Live"), Radio], ["earnings", tr("Earnings"), Wallet], ["settings", tr("Customization"), Settings]];
 
   return (
     <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6">
@@ -135,6 +136,8 @@ export function Studio() {
 
       {tab === "earnings" ? (
         <EarningsPanel />
+      ) : tab === "live" ? (
+        <LivePanel />
       ) : videos === null ? (
         <div className="space-y-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-20 w-full" />)}</div>
       ) : tab === "overview" ? (

@@ -19,7 +19,7 @@ export type UploadState =
 export interface StreamingProvider {
   name: Exclude<ProviderName, "none">;
   /** passthrough is echoed back in webhooks so the asset can be matched to our video row. */
-  createDirectUpload(opts: { corsOrigin: string; passthrough: string }): Promise<DirectUpload>;
+  createDirectUpload(opts: { corsOrigin: string; passthrough: string; captions?: "en" | "es" | null }): Promise<DirectUpload>;
   getUploadState(uploadId: string): Promise<UploadState>;
   deleteAsset(assetId: string): Promise<void>;
 }

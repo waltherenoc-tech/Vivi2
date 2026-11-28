@@ -1,7 +1,7 @@
 "use client";
 
 
-import { tr } from "@/lib/i18n";
+import { currentLang, tr } from "@/lib/i18n";
 import { useMembershipOn } from "@/lib/useMembershipOn";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -49,6 +49,7 @@ export function UploadForm() {
   const [madeForKids, setMadeForKids] = useState<boolean | null>(null);
   const [isShort, setIsShort] = useState(false);
   const [membersOnly, setMembersOnly] = useState(false);
+  const [captions, setCaptions] = useState<"" | "en" | "es">(() => (currentLang() === "es" ? "es" : "en"));
   const canMembersOnly = useMembershipOn();
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>({ stage: "idle" });
@@ -112,7 +113,7 @@ export function UploadForm() {
     try {
       const res = await authedFetch("/api/uploads", {
         method: "POST",
-        body: JSON.stringify({ title: title.trim(), description, category, tags, visibility, madeForKids, isShort, membersOnly: canMembersOnly && membersOnly, draft: intent === "draft" }),
+        body: JSON.stringify({ title: title.trim(), description, category, tags, visibility, madeForKids, isShort, membersOnly: canMembersOnly && membersOnly, captions: captions || null, draft: intent === "draft" }),
       });
       if (res.status === 401) throw new Error(tr("Your session expired. Sign in again, then retry."));
       if (res.status === 429) throw new Error(tr("You've started a lot of uploads in the last hour. Try again later."));
@@ -285,6 +286,17 @@ export function UploadForm() {
               <span className="block font-medium">{tr("Post as a Vivi2 Short")}</span>
               <span className="text-xs text-fog">{tr("Vertical video, under 60 seconds. It appears in the Shorts feed.")}</span>
             </span>
+          </label>
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-steel p-3 text-sm">
+            <span>
+              <span className="block font-medium">{tr("Automatic captions")}</span>
+              <span className="text-xs text-fog">{tr("Subtitles are created from the video's audio.")}</span>
+            </span>
+            <select value={captions} onChange={(e) => setCaptions(e.target.value as "" | "en" | "es")} className="h-9 rounded-lg border border-steel bg-charcoal px-2">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="">{tr("Off")}</option>
+            </select>
           </label>
           {canMembersOnly && (
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-steel p-3 text-sm hover:border-fog">

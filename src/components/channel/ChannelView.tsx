@@ -18,6 +18,7 @@ import { useToast } from "../ui/Toast";
 import { VerifiedBadge } from "../ui/VerifiedBadge";
 import { VideoCard, VideoGrid } from "../video/VideoCard";
 import { SubscribeButton } from "./SubscribeButton";
+import { LiveNowButton } from "../live/LiveNow";
 import { SupportButtons } from "../money/SupportButtons";
 import { MembersShelf } from "../money/MembersShelf";
 
@@ -64,6 +65,7 @@ export function ChannelView({ creator }: { creator: Creator }) {
         <div className="sm:ml-auto sm:max-w-md">
           <p className="line-clamp-2 text-sm leading-relaxed text-fog">{creator.description}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
+            <LiveNowButton channelId={creator.id} handle={creator.handle} />
             <SubscribeButton creatorId={creator.id} creatorName={creator.name} />
             <SupportButtons channelId={creator.id} channelName={creator.name} />
             <button onClick={async () => { const r = await shareLink(`/channel/${creator.handle}`, creator.name); if (r === "copied") toast(tr("Channel link copied")); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-steel px-4 text-sm font-semibold hover:bg-graphite">

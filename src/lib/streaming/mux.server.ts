@@ -22,12 +22,19 @@ async function mux<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const muxProvider: StreamingProvider = {
   name: "mux",
-  async createDirectUpload({ corsOrigin, passthrough }): Promise<DirectUpload> {
+  async createDirectUpload({ corsOrigin, passthrough, captions }): Promise<DirectUpload> {
     const data = await mux<{ id: string; url: string }>("/uploads", {
       method: "POST",
       body: JSON.stringify({
         cors_origin: corsOrigin,
-        new_asset_settings: { playback_policy: ["public"], video_quality: "basic", passthrough, static_renditions: [{ resolution: "highest" }] },
+        new_asset_settings: {
+          playback_policy: ["public"],
+          video_quality: "basic",
+          passthrough,
+          static_renditions: [{ resolution: "highest" }],
+          // Auto-generated captions from the video's audio (Mux).
+          ...(captions ? { inputs: [{ generated_subtitles: [{ language_code: captions, name: captions === "es" ? "Español (automático)" : "English (auto)" }] }] } : {}),
+        },
       }),
     });
     return { uploadId: data.id, uploadUrl: data.url };
@@ -95,4 +102,35 @@ export async function verifyMuxSignature(rawBody: string, header: string | null)
 
 export function isMuxConfigured() {
   return Boolean(process.env.MUX_TOKEN_ID && process.env.MUX_TOKEN_SECRET);
+}
+
+// ── Live streaming ────────────────────────────────────────────────────────────
+
+export const LIVE_RTMP_URL = "rtmps://global-live.mux.com:443/app";
+
+interface MuxLive { id: string; stream_key: string; status: string; playback_ids?: { id: string }[] }
+
+/** Creates a Mux live stream for a channel; recordings become regular videos (see the Mux webhook). */
+export async function createLiveStream(channelId: string) {
+  const s = await mux<MuxLive>("/live-streams", {
+    method: "POST",
+    body: JSON.stringify({
+      playback_policy: ["public"],
+      passthrough: channelId,
+      reconnect_window: 60,
+      latency_mode: "low",
+      new_asset_settings: { playback_policy: ["public"], passthrough: `live:${channelId}` },
+    }),
+  });
+  return { streamId: s.id, streamKey: s.stream_key, playbackId: s.playback_ids?.[0]?.id ?? null };
+}
+
+export async function resetLiveStreamKey(streamId: string) {
+  const s = await mux<MuxLive>(`/live-streams/${streamId}/reset-stream-key`, { method: "POST" });
+  return s.stream_key;
+}
+
+/** Ends the current broadcast right away (the encoder is disconnected). */
+export async function completeLiveStream(streamId: string) {
+  await mux<unknown>(`/live-streams/${streamId}/complete`, { method: "PUT" });
 }

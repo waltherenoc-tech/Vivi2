@@ -31,7 +31,7 @@ export function shouldUseNativeHls(el: HTMLMediaElement): boolean {
  * Attaches a playback source to a <video>. HLS uses native playback where the browser
  * supports it (Safari, iOS) and hls.js elsewhere. Returns a cleanup function.
  */
-export function attachSource(el: HTMLVideoElement, source: PlaybackSource, onError?: () => void): () => void {
+export function attachSource(el: HTMLMediaElement, source: PlaybackSource, onError?: () => void): () => void {
   if (!source.url) return () => {};
   let destroyed = false;
   let hls: { destroy(): void } | null = null;

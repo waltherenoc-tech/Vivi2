@@ -21,6 +21,7 @@ import { CategoryChips } from "./CategoryChips";
 import { Rail, SectionHeader } from "./Rail";
 import { Spotlight } from "./Spotlight";
 import { TrendingList } from "./TrendingList";
+import { LiveNowRail } from "../live/LiveNow";
 
 function parseCategory(v: string | null): Category | "All" {
   return v && (CATEGORIES as readonly string[]).includes(v) ? (v as Category) : "All";
@@ -41,6 +42,7 @@ export function HomeFeed() {
   return (
     <div className="mx-auto max-w-[1800px] px-4 sm:px-6">
       <CategoryChips value={category} onChange={setCategory} />
+      {category === "All" && <LiveNowRail />}
       {catalog.allVideos().length === 0 ? (
         <div className="pb-8 pt-2">
           <EmptyState icon={Upload} title={tr("Be the first to upload")} body={tr("Nothing has been posted yet. Upload a video or a Short and it shows up here for everyone.")} action={<Link href="/upload" className="inline-flex h-10 items-center rounded-full bg-volt px-5 text-sm font-semibold text-volt-ink">{tr("Upload a video")}</Link>} />

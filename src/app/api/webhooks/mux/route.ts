@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyMuxSignature } from "@/lib/streaming/mux.server";
 import { getAdmin } from "@/lib/supabase/admin.server";
 import { markVideoErrored, markVideoReady } from "@/lib/server/videos.server";
+import { handleLiveEvent, saveLiveRecording } from "@/lib/server/live.server";
 
 /**
  * Mux webhook: marks videos ready (or errored) even if the uploader closed the tab.
@@ -17,8 +18,19 @@ export async function POST(req: Request) {
   }
   const event = JSON.parse(raw) as {
     type: string;
-    data: { id: string; passthrough?: string; duration?: number; playback_ids?: { id: string }[] };
+    data: { id: string; passthrough?: string; duration?: number; playback_ids?: { id: string }[]; live_stream_id?: string };
   };
+  if (event.type.startsWith("video.live_stream.")) {
+    await handleLiveEvent(admin, event.type, event.data.id);
+    return NextResponse.json({ ok: true });
+  }
+  if (event.data.passthrough?.startsWith("live:")) {
+    // A finished broadcast's recording: publish it on the channel as a regular video.
+    if (event.type === "video.asset.ready" && event.data.playback_ids?.[0]) {
+      await saveLiveRecording(admin, event.data.passthrough.slice(5), { assetId: event.data.id, playbackId: event.data.playback_ids[0].id, durationSec: event.data.duration });
+    }
+    return NextResponse.json({ ok: true });
+  }
   const videoId = event.data.passthrough;
   if (!videoId) return NextResponse.json({ ignored: true });
   if (event.type === "video.asset.ready" && event.data.playback_ids?.[0]) {
