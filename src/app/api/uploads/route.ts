@@ -5,6 +5,7 @@ import { getUserIdFromRequest } from "@/lib/supabase/auth.server";
 import { channelOf } from "@/lib/server/videos.server";
 import { CATEGORIES } from "@/lib/types";
 import { isPremium, isStripeConfigured } from "@/lib/billing/stripe.server";
+import { isBanned } from "@/lib/server/admin-auth.server";
 
 /** Free accounts can publish this many uploads every 30 days; Premium is unlimited. */
 export const FREE_UPLOADS_PER_30_DAYS = 5;
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
 
   const channelId = await channelOf(admin, userId);
   if (!channelId) return NextResponse.json({ error: "no_channel" }, { status: 400 });
+  if (await isBanned(admin, userId)) return NextResponse.json({ error: "banned" }, { status: 403 });
 
   if (isStripeConfigured() && !(await isPremium(admin, userId))) {
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString();

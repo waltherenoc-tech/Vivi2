@@ -60,7 +60,12 @@ export function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: 
           ))}
           <div className="my-3 h-px bg-steel/70" />
           <LangToggle className="mx-3 mb-3" />
-          <p className="px-3 pb-6 text-[12px] leading-relaxed text-mist">
+          <p className="px-3 text-[12px] leading-relaxed text-mist">
+            <Link href="/terms" onClick={onNavigate} className="hover:text-paper">{tr("Terms")}</Link>{" · "}
+            <Link href="/privacy" onClick={onNavigate} className="hover:text-paper">{tr("Privacy")}</Link>{" · "}
+            <Link href="/guidelines" onClick={onNavigate} className="hover:text-paper">{tr("Guidelines")}</Link>
+          </p>
+          <p className="px-3 pb-6 pt-1 text-[12px] leading-relaxed text-mist">
             {tr("Vivi2. Videos that feel alive.")}
           </p>
         </>

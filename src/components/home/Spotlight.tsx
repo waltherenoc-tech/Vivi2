@@ -81,7 +81,7 @@ export function Spotlight({ video }: { video: Video }) {
               {formatViews(video.views)} · {timeAgo(video.publishedAt)}
             </p>
             <div className="grid grid-cols-2 gap-2 sm:flex">
-              <Link href={`/watch/${video.id}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-volt px-4 sm:px-6 text-[15px] font-semibold text-volt-ink hover:bg-[#d6ff52]">
+              <Link href={`/watch/${video.id}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-volt px-4 sm:px-6 text-[15px] font-semibold text-volt-ink hover:bg-volt-dim">
                 <Play className="h-5 w-5 fill-current" />
                 {tr("Watch now")}
               </Link>

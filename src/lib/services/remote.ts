@@ -21,6 +21,7 @@ export interface ChannelRow {
 }
 
 export interface VideoRow {
+  removed_at?: string | null;
   id: string;
   channel_id: string;
   title: string;

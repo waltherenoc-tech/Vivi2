@@ -4,7 +4,8 @@
 import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Clock, ListPlus, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Clock, Flag, ListPlus, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ReportDialog } from "../moderation/ReportDialog";
 import type { Video } from "@/lib/types";
 import { catalog } from "@/lib/services/catalog";
 import { isReal } from "@/lib/data/registry";
@@ -32,6 +33,7 @@ export function WatchView({ video }: { video: Video }) {
   const lib = useLibrary();
   const toast = useToast();
   const [expanded, setExpanded] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const source = useMemo(() => resolvePlayback(video.playback), [video.playback]);
   const liked = lib.liked.includes(video.id);
@@ -98,6 +100,11 @@ export function WatchView({ video }: { video: Video }) {
                 <ListPlus className="h-[18px] w-[18px]" /> {tr("Save")}
               </button>
               {isReal(video.id) && video.playback.provider === "mux" && <DownloadButton video={video} creatorName={creator.name} />}
+              {isReal(video.id) && (
+                <button className={pill} onClick={() => setReportOpen(true)} aria-label={tr("Report video")}>
+                  <Flag className="h-[18px] w-[18px]" /> {tr("Report")}
+                </button>
+              )}
             </div>
           </div>
 
@@ -137,6 +144,7 @@ export function WatchView({ video }: { video: Video }) {
       </aside>
 
       {saveOpen && <SaveDialog videoId={video.id} open onClose={() => setSaveOpen(false)} />}
+      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} target={{ videoId: video.id }} />
     </div>
   );
 }

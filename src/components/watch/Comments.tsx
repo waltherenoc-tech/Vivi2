@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isReal } from "@/lib/data/registry";
 import { getSupabase } from "@/lib/supabase/client";
-import { ChevronDown, ListFilter, ThumbsUp } from "lucide-react";
+import { ChevronDown, Flag, ListFilter, ThumbsUp } from "lucide-react";
 import type { Comment, Reply } from "@/lib/types";
 import { useLibrary } from "@/lib/store/library";
 import { useSession } from "@/lib/store/session";
@@ -14,6 +14,7 @@ import { cn, formatCount, timeAgo } from "@/lib/format";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
+import { ReportDialog } from "../moderation/ReportDialog";
 
 const MAX = 2000;
 
@@ -67,6 +68,7 @@ function Composer({ placeholder, onSubmit, onCancel, autoFocus }: { placeholder:
 function Body({ c, onReply }: { c: Comment | Reply; onReply?: () => void }) {
   const { likedComments, toggleCommentLike } = useLibrary();
   const liked = likedComments.includes(c.id);
+  const [reporting, setReporting] = useState(false);
   return (
     <div className="min-w-0 flex-1">
       <p className="text-[13px]">
@@ -80,7 +82,13 @@ function Body({ c, onReply }: { c: Comment | Reply; onReply?: () => void }) {
           {formatCount(c.likes + (liked ? 1 : 0)) || ""}
         </button>
         {onReply && <button onClick={onReply} className="rounded-full px-3 py-1.5 font-semibold hover:bg-graphite">{tr("Reply")}</button>}
+        {isReal(c.id) && (
+          <button onClick={() => setReporting(true)} aria-label={tr("Report comment")} className="ml-auto grid h-8 w-8 place-items-center rounded-full text-mist hover:bg-graphite hover:text-paper">
+            <Flag className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
+      {reporting && <ReportDialog open={reporting} onClose={() => setReporting(false)} target={{ commentId: c.id }} />}
     </div>
   );
 }

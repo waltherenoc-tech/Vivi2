@@ -113,6 +113,7 @@ export function UploadForm() {
       });
       if (res.status === 401) throw new Error(tr("Your session expired. Sign in again, then retry."));
       if (res.status === 429) throw new Error(tr("You've started a lot of uploads in the last hour. Try again later."));
+      if (res.status === 403) throw new Error(tr("Your account can't upload right now. It was restricted for breaking the community guidelines."));
       if (res.status === 402) throw new Error(tr("Free accounts can upload 5 videos every 30 days. Get Vivi2 Premium for unlimited uploads."));
       if (!res.ok) throw new Error(tr("Couldn't start the upload. Try again in a moment."));
       const { videoId, uploadUrl } = (await res.json()) as { videoId: string; uploadUrl: string };

@@ -3,7 +3,9 @@
 
 import { tr } from "@/lib/i18n";
 import { useState } from "react";
-import { Ban, Clock, ListPlus, MoreVertical, Share2, UserRound } from "lucide-react";
+import { Ban, Clock, Flag, ListPlus, MoreVertical, Share2, UserRound } from "lucide-react";
+import { isReal } from "@/lib/data/registry";
+import { ReportDialog } from "../moderation/ReportDialog";
 import type { Video } from "@/lib/types";
 import { catalog } from "@/lib/services/catalog";
 import { useLibrary } from "@/lib/store/library";
@@ -16,6 +18,7 @@ export function VideoMenu({ video }: { video: Video }) {
   const lib = useLibrary();
   const toast = useToast();
   const [saveOpen, setSaveOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const creator = catalog.getCreator(video.creatorId);
   const inLater = lib.watchLater.includes(video.id);
   return (
@@ -39,9 +42,11 @@ export function VideoMenu({ video }: { video: Video }) {
             {creator && <MenuItem icon={UserRound} href={`/channel/${creator.handle}`} onClick={close}>{tr("Go to channel")}</MenuItem>}
             <div className="my-1 h-px bg-steel" />
             <MenuItem icon={Ban} onClick={() => { lib.hideVideo(video.id); close(); toast(tr("Video hidden. We'll show fewer like this."), { tone: "info", action: { label: tr("Undo"), onClick: () => lib.unhideVideo(video.id) } }); }}>{tr("Not interested")}</MenuItem>
+            {isReal(video.id) && <MenuItem icon={Flag} onClick={() => { close(); setReportOpen(true); }}>{tr("Report")}</MenuItem>}
           </>
         )}
       </Popover>
+      {reportOpen && <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} target={{ videoId: video.id }} />}
       {saveOpen && <SaveDialog videoId={video.id} open={saveOpen} onClose={() => setSaveOpen(false)} />}
     </>
   );

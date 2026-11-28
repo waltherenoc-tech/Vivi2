@@ -209,7 +209,7 @@ export function Studio() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3"><span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS[v.status].cls)}>{tr(STATUS[v.status].label)}</span></td>
+                    <td className="px-3">{v.removed_at ? <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger" title={tr("This video broke the community guidelines and isn't shown to anyone.")}>{tr("Removed")}</span> : <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS[v.status].cls)}>{tr(STATUS[v.status].label)}</span>}</td>
                     <td className="px-3">
                       <select aria-label={tr("Visibility")} value={v.visibility} onChange={(e) => setVisibility(v, e.target.value as VideoRow["visibility"])} className="h-8 rounded-lg border border-steel bg-ink px-2 text-sm">
                         <option value="public">{tr("Public")}</option><option value="unlisted">{tr("Unlisted")}</option><option value="private">{tr("Private")}</option>

@@ -156,7 +156,7 @@ export function PremiumView() {
             <p className="mt-2 text-sm text-fog">{tr(PLANS[plan].note)} {tr("Cancel anytime and keep Premium until the end of the period you paid for.")}</p>
             {result === "cancelled" && <p className="mt-4 rounded-xl bg-graphite px-3 py-2 text-sm">{tr("Checkout was cancelled. You weren't charged.")}</p>}
             <div className="mt-6">{action}</div>
-            <p className="mt-4 text-center text-xs leading-relaxed text-mist">{tr("Secure payment by Stripe. Card, Apple Pay and Google Pay.")}</p>
+            <p className="mt-4 text-center text-xs leading-relaxed text-mist">{tr("Secure payment by Stripe. Card, Apple Pay and Google Pay.")} <Link href="/terms" className="underline">{tr("Terms")}</Link></p>
           </>
         )}
       </aside>

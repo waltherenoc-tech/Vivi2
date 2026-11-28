@@ -4,7 +4,7 @@
 import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { Bell, Crown, LayoutDashboard, LogOut, Menu, Plus, Search, Library, Upload, UserRound, Tv } from "lucide-react";
+import { Bell, Crown, ShieldCheck, LayoutDashboard, LogOut, Menu, Plus, Search, Library, Upload, UserRound, Tv } from "lucide-react";
 import { useEffect, useCallback } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { addContent } from "@/lib/data/registry";
@@ -12,6 +12,7 @@ import { channelToCreator, type ChannelRow } from "@/lib/services/remote";
 import { useLibrary } from "@/lib/store/library";
 import { useSession } from "@/lib/store/session";
 import { usePremium } from "@/lib/billing/usePremium";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 import { cn, timeAgo } from "@/lib/format";
 import { Logo } from "../brand/Logo";
 import { Avatar } from "../ui/Avatar";
@@ -125,6 +126,7 @@ function Notifications() {
 function Account() {
   const { user, ready, signOut, mode } = useSession();
   const premium = usePremium();
+  const isAdmin = useIsAdmin();
   const toast = useToast();
   if (!ready) return <div className="h-8 w-8 rounded-full bg-graphite" />;
   if (!user)
@@ -158,6 +160,7 @@ function Account() {
           <div className="py-1">
             {mode === "supabase" && <MenuItem icon={Tv} href={`/channel/${user.handle}`} onClick={close}>{tr("Your channel")}</MenuItem>}
             {mode === "supabase" && <MenuItem icon={LayoutDashboard} href="/studio" onClick={close}>{tr("Vivi2 Studio")}</MenuItem>}
+            {isAdmin && <MenuItem icon={ShieldCheck} href="/admin" onClick={close}>{tr("Admin")}</MenuItem>}
             {mode === "supabase" && <MenuItem icon={Crown} href="/premium" onClick={close}>{premium.premium ? tr("Your Premium") : tr("Get Premium")}</MenuItem>}
             <MenuItem icon={Library} href="/library" onClick={close}>{tr("My Library")}</MenuItem>
             <MenuItem icon={Upload} href="/upload" onClick={close}>{tr("Upload video")}</MenuItem>

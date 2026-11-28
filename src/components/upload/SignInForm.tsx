@@ -2,6 +2,7 @@
 
 
 import { tr } from "@/lib/i18n";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Info, Loader2 } from "lucide-react";
@@ -104,6 +105,9 @@ export function SignInForm() {
         <button onClick={() => { setMode(mode === "sign-in" ? "sign-up" : "sign-in"); setError(""); setSent(false); }} className={cn("font-semibold text-volt hover:underline")}>
           {mode === "sign-in" ? tr("Create an account") : tr("Sign in")}
         </button>
+      </p>
+      <p className="mt-4 text-center text-xs leading-relaxed text-mist">
+        {tr("By continuing, you agree to the")} <Link href="/terms" className="underline">{tr("Terms")}</Link> {tr("and the")} <Link href="/privacy" className="underline">{tr("Privacy Policy")}</Link>.
       </p>
     </div>
   );
