@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Vivi2</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+  main{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+  .lens{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#7b2cff,#ff1f8f 55%,#ff7a1a);display:grid;place-items:center;margin:0 auto 20px}
+  .lens i{width:70px;height:70px;border-radius:50%;background:#000;display:grid;place-items:center}
+  .lens b{width:28px;height:28px;border-radius:50%;background:#fff}
+  p{color:rgba(255,255,255,.7);max-width:28ch;margin:8px auto 20px}
+  button{height:44px;padding:0 22px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:600;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <div class="lens"><i><b></b></i></div>
+    <h1 style="margin:0">Sin conexión</h1>
+    <p>Vivi2 necesita internet para abrir. Revisa tu conexión e inténtalo de nuevo.</p>
+    <button onclick="location.reload()">Reintentar</button>
+  </div>
+</main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 "use client";
 
 
+import { isNativeApp } from "@/lib/native";
 import { currentLang, tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -77,6 +78,7 @@ export function PremiumView() {
   const signedIn = ready && user && mode === "supabase";
   const btn = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:opacity-60";
 
+  const [native] = useState(isNativeApp);
   let action: React.ReactNode;
   if (!ready || (signedIn && !p.loaded)) action = <div className={cn(btn, "bg-graphite")}><Loader2 className="h-5 w-5 animate-spin" /></div>;
   else if (!signedIn) action = <Link href="/sign-in?next=/premium" className={cn(btn, "bg-lens-soft text-white")}>{tr("Sign in to subscribe")}</Link>;
@@ -88,6 +90,7 @@ export function PremiumView() {
     );
   else if (waiting) action = <div className={cn(btn, "bg-graphite")}><Loader2 className="h-5 w-5 animate-spin text-volt" />{tr("Activating Premium…")}</div>;
   else if (!p.enabled) action = <div className={cn(btn, "bg-graphite text-fog")}>{tr("Payments coming soon")}</div>;
+  else if (native) action = <div className={cn(btn, "h-auto bg-graphite py-3 text-center text-sm text-fog")}>{tr("Premium isn't available to buy in the app.")}</div>;
   else
     action = (
       <button onClick={() => go("checkout")} disabled={busy !== null} className={cn(btn, "bg-lens-soft text-white hover:brightness-105")}>

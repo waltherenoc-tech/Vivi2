@@ -88,6 +88,8 @@ export async function POST(req: Request) {
     updated_at: new Date().toISOString(),
   });
   if (error) return NextResponse.json({ error: "db_error" }, { status: 500 });
+  // Invite & earn: the friend who invited this user gets a free month (once).
+  if (event.type === "checkout.session.completed") await admin.rpc("reward_referral", { p_user: userId }).then(() => {}, () => {});
   return NextResponse.json({ ok: true });
 }
 

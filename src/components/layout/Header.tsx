@@ -4,7 +4,7 @@
 import { tr } from "@/lib/i18n";
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { Bell, Crown, ShieldCheck, LayoutDashboard, LogOut, Menu, Plus, Search, Library, Upload, UserRound, Tv, Radio } from "lucide-react";
+import { Bell, Crown, ShieldCheck, LayoutDashboard, LogOut, Menu, Plus, Search, Library, Upload, UserRound, Tv, Radio, Gift } from "lucide-react";
 import { useEffect, useCallback } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { addContent } from "@/lib/data/registry";
@@ -19,6 +19,7 @@ import { Avatar } from "../ui/Avatar";
 import { MenuItem, Popover } from "../ui/Popover";
 import { useToast } from "../ui/Toast";
 import { SearchBar } from "./SearchBar";
+import { PushToggle } from "../push/PushToggle";
 
 interface Item { id: string; text: string; href: string; createdAt: string; actorName?: string; actorAvatar?: string; thumb?: string; unread: boolean }
 
@@ -46,13 +47,15 @@ function useNotifications() {
         const text =
           r.kind === "upload" ? tr("{who} uploaded: {title}", { who, title: r.video?.title ?? tr("a new video") })
           : r.kind === "live" ? tr("{who} is live now", { who })
+          : r.kind === "post" ? tr("{who} shared a new community post", { who })
+          : r.kind === "referral" ? tr("{who} went Premium with your invite. You got a free month!", { who })
           : r.kind === "tip" ? tr("{who} sent you a tip", { who })
           : r.kind === "member" ? tr("{who} joined your membership", { who })
           : r.kind === "subscriber" ? tr("{who} subscribed to your channel", { who })
           : r.kind === "reply" ? r.video ? tr("{who} replied to your comment on \u201c{title}\u201d", { who, title: r.video.title }) : tr("{who} replied to your comment", { who })
           : tr("New activity on \u201c{title}\u201d", { title: r.video?.title ?? tr("your video") });
         const thumb = r.video?.thumbnail_url ?? (r.video?.playback_id ? `https://image.mux.com/${r.video.playback_id}/thumbnail.webp?width=192` : undefined);
-        return { id: r.id, text, href: r.kind === "live" && r.actor ? `/live/${r.actor.handle}` : r.video_id ? `/watch/${r.video_id}` : r.actor ? `/channel/${r.actor.handle}` : "/", createdAt: r.created_at, actorName: who, actorAvatar: r.actor?.avatar_url ?? undefined, thumb, unread: !r.read_at };
+        return { id: r.id, text, href: r.kind === "live" && r.actor ? `/live/${r.actor.handle}` : r.kind === "post" && r.actor ? `/channel/${r.actor.handle}?tab=community` : r.kind === "referral" ? "/invite" : r.video_id ? `/watch/${r.video_id}` : r.actor ? `/channel/${r.actor.handle}` : "/", createdAt: r.created_at, actorName: who, actorAvatar: r.actor?.avatar_url ?? undefined, thumb, unread: !r.read_at };
       }),
     );
   }, [sb, user]);
@@ -120,6 +123,7 @@ function Notifications() {
               </li>
             ))}
           </ul>
+          <PushToggle compact />
         </div>
       )}
     </Popover>
@@ -165,6 +169,7 @@ function Account() {
             {mode === "supabase" && <MenuItem icon={LayoutDashboard} href="/studio" onClick={close}>{tr("Vivi2 Studio")}</MenuItem>}
             {isAdmin && <MenuItem icon={ShieldCheck} href="/admin" onClick={close}>{tr("Admin")}</MenuItem>}
             {mode === "supabase" && <MenuItem icon={Crown} href="/premium" onClick={close}>{premium.premium ? tr("Your Premium") : tr("Get Premium")}</MenuItem>}
+            {mode === "supabase" && <MenuItem icon={Gift} href="/invite" onClick={close}>{tr("Invite & earn")}</MenuItem>}
             <MenuItem icon={Library} href="/library" onClick={close}>{tr("My Library")}</MenuItem>
             <MenuItem icon={Upload} href="/upload" onClick={close}>{tr("Upload video")}</MenuItem>
             <MenuItem icon={Radio} href="/studio?tab=live" onClick={close}>{tr("Go live")}</MenuItem>

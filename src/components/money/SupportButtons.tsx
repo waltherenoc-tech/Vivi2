@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Crown, HandHeart, Loader2 } from "lucide-react";
+import { isNativeApp } from "@/lib/native";
 import { tr } from "@/lib/i18n";
 import { authedFetch } from "@/lib/services/remote";
 import { useSession } from "@/lib/store/session";
@@ -42,6 +43,8 @@ export function SupportButtons({ channelId, channelName, videoId, size = "md" }:
   const router = useRouter();
   const signedIn = mode === "supabase" && Boolean(user);
   if (!offer.loaded || (!offer.tipsEnabled && !offer.membershipEnabled)) return null;
+  // Store rules: no outside checkouts inside the native apps (members still show as members).
+  if (isNativeApp() && !offer.isMember) return null;
   const h = size === "sm" ? "h-9 px-3.5" : "h-10 px-4";
 
   return (

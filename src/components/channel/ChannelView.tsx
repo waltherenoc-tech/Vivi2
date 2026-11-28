@@ -21,13 +21,14 @@ import { SubscribeButton } from "./SubscribeButton";
 import { LiveNowButton } from "../live/LiveNow";
 import { SupportButtons } from "../money/SupportButtons";
 import { MembersShelf } from "../money/MembersShelf";
+import { CommunityTab } from "../community/CommunityTab";
 
-const TABS = ["Videos", "Shorts", "Playlists", "About"] as const;
+const TABS = ["Videos", "Shorts", "Community", "Playlists", "About"] as const;
 type Tab = (typeof TABS)[number];
 
 export function ChannelView({ creator }: { creator: Creator }) {
   useCatalogVersion();
-  const [tab, setTab] = useState<Tab>("Videos");
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "community" ? "Community" : "Videos"));
   const [sort, setSort] = useState<"latest" | "popular" | "oldest">("latest");
   const toast = useToast();
   const vids = catalog.videosByCreator(creator.id);
@@ -123,6 +124,7 @@ export function ChannelView({ creator }: { creator: Creator }) {
             </div>
           ) : <EmptyState icon={ListVideo} title={tr("No playlists yet")} body={tr("Playlists this creator makes will appear here.")} />
         )}
+        {tab === "Community" && <CommunityTab channelId={creator.id} channelName={creator.name} handle={creator.handle} avatarUrl={creator.avatarUrl} />}
         {tab === "About" && (
           <div className="grid max-w-4xl gap-10 md:grid-cols-[1.4fr_1fr]">
             <div>
