@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/unbounded";
+
+/* Vivi2 design tokens. Light by default; `.theme-dark` re-scopes them over video. */
+@theme {
+  --color-ink: #f3f4f7;          /* app background (cool porcelain) */
+  --color-charcoal: #ffffff;     /* panels, cards */
+  --color-graphite: #eceef3;     /* chips, secondary buttons */
+  --color-steel: #dfe2ea;        /* borders, hover */
+  --color-fog: #5b5f70;          /* secondary text */
+  --color-mist: #8b8fa0;         /* tertiary text */
+  --color-paper: #11121a;        /* primary text */
+  --color-volt: #e6007a;         /* signature vivid magenta */
+  --color-volt-dim: #b80062;
+  --color-volt-ink: #ffffff;     /* text on magenta */
+  --color-danger: #e5484d;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Unbounded Variable", "Figtree Variable", sans-serif;
+
+  --radius-card: 22px;
+  --radius-thumb: 18px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 160ms var(--ease-out-soft);
+  --animate-pop: pop 180ms var(--ease-out-soft);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(4px) scale(0.98) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0 }
+    to { background-position: 400px 0 }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --header-h: 64px;
+  --mobile-nav-h: 64px;
+}
+
+/* Dark surfaces over video (player, Shorts, offline player). */
+.theme-dark {
+  color-scheme: dark;
+  --color-ink: #07070b;
+  --color-charcoal: #16161d;
+  --color-graphite: #23232c;
+  --color-steel: #33333e;
+  --color-fog: #b4b4c0;
+  --color-mist: #80808e;
+  --color-paper: #ffffff;
+  color: var(--color-paper);
+}
+
+html, body { background: var(--color-ink); color: var(--color-paper); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+::selection { background: var(--color-volt); color: var(--color-volt-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.font-display { font-family: var(--font-display); }
+.font-brand { font-family: var(--font-brand); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.thin-scrollbar { scrollbar-width: thin; scrollbar-color: var(--color-steel) transparent; }
+
+.skeleton {
+  background: linear-gradient(90deg, #e9ebf1 0px, #f6f7fa 120px, #e9ebf1 240px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Custom range input used by the player */
+.range { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: transparent; }
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-paper); margin-top: -4px;
+}
+.range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--color-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
