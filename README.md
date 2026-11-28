@@ -37,11 +37,7 @@ Keys go in `.env.local` locally and in Vercel → Settings → Environment Varia
 - **Library**: Subscriptions feed, History (grouped, remove, clear with confirmation), Watch Later, Liked, playlists (create/delete).
 - **Upload**: validated form (file type/size, title, description, thumbnail, category, tags, visibility, audience), local preview, real Mux direct upload with progress and processing polling when configured.
 - **Auth**: Supabase sign-in / sign-up / reset when configured; demo profile otherwise.
-- Responsive from 320px: bottom navigation on mobile, rail sidebar on tablet, collapsible sidebar on desktop.
-
-## Demo content
-
-Thumbnails are from picsum.photos; playback uses public sample media (Blender open movies, Mux test streams). The watch page states when a sample clip stands in for a video.
+- Responsive from 320px: floating tab bar on mobile, rail sidebar on tablet, collapsible sidebar on desktop.
 
 ## Phase 2 (done)
 
