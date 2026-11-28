@@ -77,7 +77,7 @@ export function PremiumView() {
 
   let action: React.ReactNode;
   if (!ready || (signedIn && !p.loaded)) action = <div className={cn(btn, "bg-graphite")}><Loader2 className="h-5 w-5 animate-spin" /></div>;
-  else if (!signedIn) action = <Link href="/sign-in?next=/premium" className={cn(btn, "bg-volt text-volt-ink")}>Sign in to subscribe</Link>;
+  else if (!signedIn) action = <Link href="/sign-in?next=/premium" className={cn(btn, "bg-lens-soft text-white")}>Sign in to subscribe</Link>;
   else if (p.premium)
     action = (
       <button onClick={() => go("portal")} disabled={busy !== null} className={cn(btn, "border border-steel hover:bg-graphite")}>
@@ -88,7 +88,7 @@ export function PremiumView() {
   else if (!p.enabled) action = <div className={cn(btn, "bg-graphite text-fog")}>Payments coming soon</div>;
   else
     action = (
-      <button onClick={() => go("checkout")} disabled={busy !== null} className={cn(btn, "bg-volt text-volt-ink hover:brightness-95")}>
+      <button onClick={() => go("checkout")} disabled={busy !== null} className={cn(btn, "bg-lens-soft text-white hover:brightness-105")}>
         {busy === "checkout" && <Loader2 className="h-4 w-4 animate-spin" />}Get Premium {plan === "yearly" ? "yearly" : "monthly"}
       </button>
     );

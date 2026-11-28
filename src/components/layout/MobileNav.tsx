@@ -33,7 +33,7 @@ export function MobileNav() {
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined} className="flex h-full flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px]">
             {primary ? (
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-volt text-volt-ink shadow-[0_6px_16px_-4px_rgba(230,0,122,.6)]">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-lens text-white shadow-[0_6px_16px_-4px_rgba(255,61,119,.55)]">
                 <Icon className="h-6 w-6" strokeWidth={2.6} />
               </span>
             ) : (

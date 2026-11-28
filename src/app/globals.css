@@ -11,9 +11,11 @@
   --color-fog: #5b5f70;          /* secondary text */
   --color-mist: #8b8fa0;         /* tertiary text */
   --color-paper: #11121a;        /* primary text */
-  --color-volt: #e6007a;         /* signature vivid magenta */
-  --color-volt-dim: #b80062;
-  --color-volt-ink: #ffffff;     /* text on magenta */
+  --color-volt: #6a3dff;         /* signature violet (from the lens ring) */
+  --color-volt-dim: #5229e0;
+  --color-volt-ink: #ffffff;     /* text on violet */
+  --color-amber: #ffb800;        /* lens gradient start */
+  --color-rose: #ff3d77;         /* lens gradient middle */
   --color-danger: #e5484d;
 
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
@@ -72,6 +74,10 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 .font-display { font-family: var(--font-display); }
 .font-brand { font-family: var(--font-brand); }
+
+/* The lens gradient: amber → rose → violet. */
+.bg-lens { background: linear-gradient(135deg, var(--color-amber), var(--color-rose) 50%, var(--color-volt)); }
+.bg-lens-soft { background: linear-gradient(135deg, var(--color-rose), var(--color-volt)); }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
